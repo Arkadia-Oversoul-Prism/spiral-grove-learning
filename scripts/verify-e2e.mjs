@@ -114,6 +114,7 @@ async function main() {
   const healthJson = json(health);
   check("health endpoint returns 200", health.status === 200, `status ${health.status}`);
   check("health reports database ok", healthJson?.checks?.database === "ok", JSON.stringify(healthJson?.checks));
+  check("health reports configuration ok", healthJson?.checks?.configuration === "ok", JSON.stringify(healthJson?.checks));
 
   const landing = await request(anon, "/");
   check("landing page renders", landing.status === 200 && landing.text.includes("AI for Everyday Work"));

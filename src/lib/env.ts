@@ -4,6 +4,11 @@ export function appUrl(): string {
   return (process.env.APP_URL ?? "http://localhost:3000").replace(/\/+$/, "");
 }
 
+export function hasAuthSecret(): boolean {
+  const secret = process.env.AUTH_SECRET;
+  return Boolean(secret && secret.length >= 16);
+}
+
 export function authSecret(): string {
   const secret = process.env.AUTH_SECRET;
   if (secret && secret.length >= 16) return secret;

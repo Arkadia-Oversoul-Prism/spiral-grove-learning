@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { hasAuthSecret } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -11,7 +12,8 @@ export async function GET() {
   } catch {
     database = "error";
   }
-  const healthy = database === "ok";
+  const configuration = hasAuthSecret() ? "ok" : "missing";
+  const healthy = database === "ok" && configuration === "ok";
   return NextResponse.json(
     {
       status: healthy ? "ok" : "degraded",
@@ -19,6 +21,7 @@ export async function GET() {
       checks: {
         application: "ok",
         database,
+        configuration,
         payments: "deferred",
       },
       timestamp: new Date().toISOString(),
