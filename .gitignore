@@ -8,3 +8,8 @@ dist
 .vercel
 *.log
 .DS_Store
+
+# local agent state and build caches
+tsconfig.tsbuildinfo
+.openhands/
+.agent_tmp/

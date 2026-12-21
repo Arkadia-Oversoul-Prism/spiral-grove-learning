@@ -1,7 +1,7 @@
 # Spiral Grove Learning Platform — Architecture
 
 **Product:** SG-MINI-001 — AI for Everyday Work  
-**Status:** Foundation in progress. No learner accounts, database connection, or payment integration enabled yet.  
+**Status:** First release implemented. Authentication, enrolment entitlement, lessons, progress, assignment review, and administration are live in the application. Payment integration is deliberately deferred.  
 **Primary constraint:** mobile-first, low-friction, affordable delivery for learners in Nigeria.
 
 ## 1. Product boundary
@@ -20,10 +20,10 @@ The first release is a focused learning product, not a general-purpose LMS.
 - Web application: Next.js App Router + React + TypeScript, deployed on Vercel.
 - Persistent data: a dedicated Neon PostgreSQL project, isolated for this product.
 - Data access: Prisma ORM; database access stays server-side.
-- Authentication: learner account and session flow, to be implemented before enrolment opens.
+- Authentication: scrypt password hashes, opaque session tokens stored as SHA-256 hashes, database-backed sessions, CSRF double-submit tokens, and PostgreSQL rate limits.
 - Content: course and lesson records in PostgreSQL; lesson body is rendered server-side.
 - Assignment evidence: text is stored in PostgreSQL for the MVP; uploads are deferred.
-- Observability: health endpoint reports application state; database checks will be added after provisioning.
+- Observability: `/api/health` reports application state and a live database probe.
 
 ## 3. Application layers
 
