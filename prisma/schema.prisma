@@ -1,0 +1,143 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum EnrollmentStatus {
+  PENDING
+  ACTIVE
+  COMPLETED
+  SUSPENDED
+  EXPIRED
+}
+
+enum SubmissionStatus {
+  SUBMITTED
+  REVIEWED
+  REVISION_REQUIRED
+  PASSED
+}
+
+enum AuditActorType {
+  SYSTEM
+  LEARNER
+  ADMIN
+}
+
+model User {
+  id           String       @id @default(cuid())
+  email        String       @unique
+  displayName  String?
+  passwordHash String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  enrollments  Enrollment[]
+  submissions  AssignmentSubmission[]
+  auditEvents  AuditEvent[]
+  @@index([createdAt])
+}
+
+model Course {
+  id               String       @id @default(cuid())
+  slug             String       @unique
+  title            String
+  subtitle         String
+  description      String       @db.Text
+  priceKobo        Int
+  currency         String       @default("NGN")
+  accessDays       Int          @default(30)
+  estimatedMinutes Int          @default(90)
+  isPublished      Boolean      @default(false)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  lessons          Lesson[]
+  enrollments      Enrollment[]
+  @@index([isPublished, createdAt])
+}
+
+model Lesson {
+  id           String   @id @default(cuid())
+  courseId     String
+  slug         String
+  title        String
+  summary      String
+  content      String   @db.Text
+  position     Int
+  durationMins Int
+  isPublished  Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  course       Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  progress     LessonProgress[]
+  @@unique([courseId, slug])
+  @@unique([courseId, position])
+  @@index([courseId, isPublished, position])
+}
+
+model Enrollment {
+  id          String           @id @default(cuid())
+  userId      String
+  courseId    String
+  status      EnrollmentStatus @default(PENDING)
+  source      String           @default("MANUAL")
+  startsAt    DateTime?
+  expiresAt   DateTime?
+  activatedAt DateTime?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course      Course           @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  progress    LessonProgress[]
+  @@unique([userId, courseId])
+  @@index([status, expiresAt])
+}
+
+model LessonProgress {
+  id           String     @id @default(cuid())
+  enrollmentId String
+  lessonId     String
+  completedAt  DateTime?
+  updatedAt    DateTime   @updatedAt
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  lesson       Lesson     @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  @@unique([enrollmentId, lessonId])
+  @@index([enrollmentId, completedAt])
+}
+
+model AssignmentSubmission {
+  id          String           @id @default(cuid())
+  userId      String
+  courseSlug  String
+  taskBrief   String           @db.Text
+  firstDraft  String           @db.Text
+  finalWork   String           @db.Text
+  reflection  String           @db.Text
+  score       Int?
+  feedback    String?          @db.Text
+  status      SubmissionStatus @default(SUBMITTED)
+  submittedAt DateTime         @default(now())
+  reviewedAt  DateTime?
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, submittedAt])
+  @@index([status, submittedAt])
+}
+
+model AuditEvent {
+  id         String         @id @default(cuid())
+  actorType  AuditActorType
+  actorId    String?
+  userId     String?
+  eventType  String
+  entityType String
+  entityId   String
+  metadata   Json?
+  createdAt  DateTime       @default(now())
+  user       User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  @@index([entityType, entityId, createdAt])
+  @@index([userId, createdAt])
+}
