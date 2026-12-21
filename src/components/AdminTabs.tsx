@@ -1,0 +1,27 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const tabs = [
+  { href: "/admin", label: "Overview" },
+  { href: "/admin/learners", label: "Learners" },
+  { href: "/admin/enrollments", label: "Enrolments" },
+  { href: "/admin/submissions", label: "Submissions" },
+];
+
+export function AdminTabs() {
+  const pathname = usePathname();
+  return (
+    <nav className="tabs" aria-label="Administration">
+      {tabs.map((tab) => {
+        const active = tab.href === "/admin" ? pathname === "/admin" : pathname.startsWith(tab.href);
+        return (
+          <Link className="tab" href={tab.href} key={tab.href} aria-current={active ? "page" : undefined}>
+            {tab.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
