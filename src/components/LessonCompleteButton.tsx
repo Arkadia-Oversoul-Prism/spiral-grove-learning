@@ -33,20 +33,24 @@ export function LessonCompleteButton({
   }
 
   return (
-    <div className="mt-2">
+    <div>
       {error ? (
         <div className="form-error" role="alert">
           {error}
         </div>
       ) : null}
-      <button
-        type="button"
-        className={completed ? "btn btn-secondary" : "btn"}
-        onClick={toggle}
-        disabled={busy}
-      >
-        {busy ? "Saving…" : completed ? "✓ Completed - mark as not complete" : "Mark this lesson complete"}
-      </button>
+      <div className="btn-row">
+        <button
+          type="button"
+          className={completed ? "btn btn-secondary" : "btn"}
+          onClick={toggle}
+          disabled={busy}
+          aria-pressed={completed}
+        >
+          {busy ? "Saving…" : completed ? "Mark as not complete" : "Mark lesson complete"}
+        </button>
+        <span className="small muted">{completed ? "Saved on the server." : "Saves to your account."}</span>
+      </div>
     </div>
   );
 }

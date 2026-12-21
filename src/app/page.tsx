@@ -2,177 +2,291 @@ import Link from "next/link";
 import { foundingCourse } from "@/lib/course";
 
 export const metadata = {
-  title: "AI for Everyday Work - a practical five-lesson course",
+  title: "A practical university for work you can use",
+  description:
+    "Spiral Grove Living University teaches practical skills through real work, a repeatable method, and human judgement. Begin with AI for Everyday Work.",
 };
+
+const workbenchStages = [
+  "Choose a real task",
+  "Supply context",
+  "Produce a first draft",
+  "Review critically",
+  "Correct the work",
+  "Submit for review",
+  "Receive human feedback",
+];
 
 export default function HomePage() {
   return (
-    <main className="shell">
-      <section className="hero">
-        <div className="eyebrow">
-          Founding mini-course · {foundingCourse.code}
+    <main>
+      <section className="shell hero-institutional" aria-labelledby="hero-heading">
+        <div className="hero-copy">
+          <p className="kicker">Spiral Grove Living University</p>
+          <h1 className="display-xl hero-title" id="hero-heading">
+            Practical learning.
+            <br />
+            <em>Human judgement.</em>
+            <br />
+            Work you can use.
+          </h1>
+          <p className="hero-lede">
+            A small, independent university for the work adults actually need to do. Begin with one
+            real task, learn a method you can keep, and finish something you can send, submit, or
+            publish.
+          </p>
+          <div className="hero-actions">
+            <Link className="btn" href="/register">
+              Begin the first programme
+            </Link>
+            <Link className="btn btn-secondary" href="/login">
+              Sign in to The Grove
+            </Link>
+          </div>
+          <p className="hero-note">
+            The first programme is open now. Payment is being restored, so pilot places are
+            activated by the faculty after registration. No card details are requested on this site.
+          </p>
+          <div className="hero-facts" aria-label="At a glance">
+            <span>Five lessons</span>
+            <span>60–90 minutes</span>
+            <span>One practical assignment</span>
+            <span>Human review</span>
+          </div>
         </div>
-        <h1>{foundingCourse.title}</h1>
-        <p className="lede">
-          {foundingCourse.subtitle}. Learn a repeatable way to use AI for real work: define the
-          task, give useful context, build a draft, challenge it, and finish something you can
-          actually use.
-        </p>
-        <div className="hero-meta">
-          <span>◷ 60–90 minutes</span>
-          <span>▣ 5 practical lessons</span>
-          <span>◉ 30-day access</span>
-          <span>▤ Smartphone-friendly</span>
-        </div>
-        <div className="btn-row">
-          <Link className="btn" href="/register">
-            Create your account
+
+        <aside className="prospectus" aria-labelledby="prospectus-heading">
+          <p className="kicker kicker-plain">Now open · {foundingCourse.code}</p>
+          <h2 id="prospectus-heading">{foundingCourse.title}</h2>
+          <p className="prospectus-sub">{foundingCourse.subtitle}.</p>
+          <dl className="fact-list">
+            <div>
+              <dt>Format</dt>
+              <dd>Five self-paced lessons on mobile or desktop</dd>
+            </div>
+            <div>
+              <dt>Time</dt>
+              <dd>Approximately 60–90 minutes, plus your own work</dd>
+            </div>
+            <div>
+              <dt>Method</dt>
+              <dd>The GROVE method: Goal, Relevant context, Output, Verify, Edit and execute</dd>
+            </div>
+            <div>
+              <dt>Assessment</dt>
+              <dd>One practical assignment, reviewed by a person against a published rubric</dd>
+            </div>
+            <div>
+              <dt>Access</dt>
+              <dd>30 days from activation</dd>
+            </div>
+            <div>
+              <dt>Fee</dt>
+              <dd>₦{foundingCourse.priceNaira.toLocaleString("en-NG")} one-time</dd>
+            </div>
+          </dl>
+          <Link className="btn btn-block" href="/register">
+            Create your learner account
           </Link>
-          <a className="btn btn-secondary" href="#curriculum">
-            See the curriculum
-          </a>
-        </div>
-        <p className="tiny mt-2" style={{ color: "#bcd2c6", marginBottom: 0 }}>
-          ₦{foundingCourse.priceNaira.toLocaleString("en-NG")} one-time · Payment is being
-          restored. Pilot places are activated manually by the course administrator.
-        </p>
+          <p className="tiny">
+            Registration is free. The faculty activates your enrolment during the pilot.
+          </p>
+        </aside>
       </section>
 
-      <section className="section" aria-labelledby="problem-heading">
-        <div className="grid-2">
-          <div className="card">
-            <div className="eyebrow">The problem</div>
-            <h2 className="section-heading" id="problem-heading">
-              AI gives you words. It does not give you judgement.
-            </h2>
-            <p className="section-intro">
-              Most people use AI like a magic box: type a rough request, copy whatever comes back,
-              and hope it is good. The result is long, generic, and sometimes simply wrong.
-            </p>
-            <ul>
-              <li>You are not sure what to ask for.</li>
-              <li>The answer ignores your real situation.</li>
-              <li>It sounds confident but contains invented facts.</li>
-              <li>You still have to rewrite everything yourself.</li>
-            </ul>
-          </div>
-          <div className="card">
-            <div className="eyebrow">The promised outcome</div>
-            <h2 className="section-heading">Leave with one finished piece of work.</h2>
-            <p className="section-intro">
-              This course teaches a method you can reuse. You bring one real task and finish it
-              with your own judgement intact.
-            </p>
-            <ul className="checklist">
-              {foundingCourse.outcomes.map((outcome) => (
-                <li key={outcome}>{outcome}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <section className="section" id="curriculum" aria-labelledby="curriculum-heading">
-        <div className="eyebrow">Curriculum</div>
-        <h2 className="section-heading" id="curriculum-heading">
-          Five lessons. One usable result.
-        </h2>
-        <p className="section-intro">
-          Every lesson has a clear objective, a practical example, a guided exercise, a prompt you
-          can reuse, and a short knowledge check. Lessons are protected: you need an active
-          enrolment to open the full material.
-        </p>
-        <div className="card mt-3">
-          <div className="lesson-list">
-            {foundingCourse.lessons.map((lesson) => (
-              <div className="lesson-row" key={lesson.number}>
-                <span className="lesson-number" aria-hidden="true">
-                  {lesson.number}
-                </span>
-                <div>
-                  <div className="lesson-title">{lesson.title}</div>
-                  <p className="lesson-summary">{lesson.summary}</p>
-                </div>
-                <span className="lesson-time">{lesson.duration}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section" id="method" aria-labelledby="method-heading">
-        <div className="grid-2">
+      <section className="shell section" aria-labelledby="about-heading">
+        <p className="section-index">01 · The university</p>
+        <div className="editorial-split">
+          <h2 id="about-heading">What is Spiral Grove?</h2>
           <div>
-            <div className="eyebrow">The GROVE method</div>
-            <h2 className="section-heading" id="method-heading">
-              A repeatable way to get useful work from AI.
-            </h2>
-            <p className="section-intro">
-              GROVE is a five-step habit. It works for a job application, a customer reply, a
-              student assignment, a proposal, or a report. You will use it in every lesson.
+            <p className="lede">
+              Spiral Grove Living University is a practical learning institution built around a
+              simple observation: adults learn best when the work matters and the judgement stays
+              with them.
             </p>
-            <p className="section-intro">
-              The method is deliberately simple. It keeps the decisions with you and uses AI for
-              what it is good at: drafting, restructuring, and surfacing options.
+            <p className="muted">
+              We teach short, serious programmes for work, study, and everyday life. Every
+              programme ends in something real — not a certificate of attendance, not a quiz score,
+              but a piece of work a learner can use. Teaching is direct, the reading is comfortable,
+              and assessment is done by a person.
             </p>
-          </div>
-          <div className="card">
-            <div className="method-list">
-              {foundingCourse.method.map((item) => (
-                <div className="method-item" key={item.letter}>
-                  <span className="method-letter" aria-hidden="true">
-                    {item.letter}
-                  </span>
-                  <div>
-                    <strong>{item.word}</strong>
-                    <span>{item.detail}</span>
-                  </div>
-                </div>
-              ))}
+            <div className="principles">
+              <div className="principle">
+                <span className="num">i.</span>
+                <h3>Real work at the centre</h3>
+                <p>You bring a task you already need to finish. The course is built around it.</p>
+              </div>
+              <div className="principle">
+                <span className="num">ii.</span>
+                <h3>Human judgement</h3>
+                <p>Tools can draft. You decide what is true, useful, and ready to send.</p>
+              </div>
+              <div className="principle">
+                <span className="num">iii.</span>
+                <h3>A method you keep</h3>
+                <p>Every lesson returns to GROVE, a repeatable habit rather than a trick.</p>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="section" aria-labelledby="deliverables-heading">
-        <div className="eyebrow">Practical deliverables</div>
-        <h2 className="section-heading" id="deliverables-heading">
-          Bring a real task. Leave with real work.
-        </h2>
-        <p className="section-intro">
-          You choose the task. These are the kinds of work learners complete:
-        </p>
-        <div className="grid-3 mt-3">
-          {foundingCourse.deliverables.map((deliverable) => (
-            <div className="card card-tight" key={deliverable}>
-              <p className="mb-0">{deliverable}</p>
+      <section className="shell section" aria-labelledby="problem-heading">
+        <p className="section-index">02 · Why this exists</p>
+        <div className="editorial-split">
+          <div>
+            <h2 id="problem-heading">AI gives you words. It does not give you judgement.</h2>
+            <p className="lede">
+              Most people use AI like a magic box: type a rough request, copy whatever comes back,
+              and hope it is good.
+            </p>
+            <p className="muted">
+              The result is often long, generic, and sometimes simply wrong. The answer ignores your
+              real situation. It sounds confident while inventing facts. You still have to rewrite
+              everything yourself.
+            </p>
+          </div>
+          <div>
+            <p className="kicker kicker-plain">What changes here</p>
+            <ol className="outcome-list">
+              {foundingCourse.outcomes.map((outcome, index) => (
+                <li key={outcome}>
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  <div>{outcome}</div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section className="shell section" id="curriculum" aria-labelledby="curriculum-heading">
+        <p className="section-index">03 · The first programme</p>
+        <div className="editorial-split">
+          <h2 id="curriculum-heading">Five lessons. One finished piece of work.</h2>
+          <p className="section-intro">
+            Each lesson has a clear objective, a practical example, a guided exercise, a prompt you
+            can reuse, and a short knowledge check. Lessons are protected: an active enrolment is
+            required to open the full material.
+          </p>
+        </div>
+        <ol className="curriculum-list">
+          {foundingCourse.lessons.map((lesson) => (
+            <li className="curriculum-row" key={lesson.number}>
+              <span className="curriculum-num" aria-hidden="true">
+                {String(lesson.number).padStart(2, "0")}
+              </span>
+              <div>
+                <h3>{lesson.title}</h3>
+                <p>{lesson.summary}</p>
+              </div>
+              <span className="curriculum-time">{lesson.duration}</span>
+            </li>
+          ))}
+        </ol>
+        <div className="availability">
+          <div>
+            <span className="status-line">Available now</span>
+            <h3>{foundingCourse.title}</h3>
+            <p>
+              The first Spiral Grove programme is open for registration. One course, five lessons,
+              one human-reviewed assignment.
+            </p>
+          </div>
+          <div>
+            <span className="status-line" style={{ color: "var(--muted)" }}>
+              Future offerings
+            </span>
+            <h3>Further programmes are in preparation.</h3>
+            <p>
+              No other course is open for enrolment yet. New programmes will be listed here when
+              they are ready; we do not publish placeholders as if they were available.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="shell section" id="method" aria-labelledby="method-heading">
+        <p className="section-index">04 · The method</p>
+        <div className="editorial-split">
+          <h2 id="method-heading">The GROVE method.</h2>
+          <p className="section-intro">
+            GROVE is a five-step habit. It works for a job application, a customer reply, a student
+            assignment, a proposal, or a report. You will use it in every lesson. The method is
+            deliberately simple: it keeps the decisions with you and uses AI for what it is good at
+            — drafting, restructuring, and surfacing options.
+          </p>
+        </div>
+        <div className="method-ledger">
+          {foundingCourse.method.map((item) => (
+            <div className="method-row" key={item.letter}>
+              <span className="method-glyph" aria-hidden="true">
+                {item.letter}
+              </span>
+              <h3>{item.word}</h3>
+              <p>{item.detail}</p>
             </div>
           ))}
-          <div className="card card-tight" style={{ background: "var(--mint)" }}>
-            <p className="mb-0">
-              <strong>Or your own:</strong> any small piece of professional or study work you need
-              to finish.
-            </p>
-          </div>
         </div>
       </section>
 
-      <section className="section" aria-labelledby="who-heading">
-        <div className="grid-2">
-          <div className="card">
-            <div className="eyebrow">Who it is for</div>
-            <h2 className="section-heading" id="who-heading">
-              Beginners welcome.
-            </h2>
-            <p>{foundingCourse.audience}</p>
-            <p className="mb-0">
-              No technical background is required. You need a smartphone or computer, an internet
-              connection, and one task you care about finishing.
+      <section className="shell section" id="workbench" aria-labelledby="workbench-heading">
+        <p className="section-index">05 · The practical workbench</p>
+        <div className="editorial-split">
+          <h2 id="workbench-heading">The final assignment is a piece of work, not a quiz.</h2>
+          <div>
+            <p className="lede">
+              The course culminates in one real deliverable. You choose the task, supply the
+              context, draft it, challenge it, correct it, and submit it for human review.
+            </p>
+            <p className="muted">
+              A reviewer scores the work against the published rubric — task definition, context,
+              first draft, critical review, final quality and reflection — and writes feedback. The
+              pass mark is 70 out of 100. If the work is not ready, you can revise and submit again.
             </p>
           </div>
-          <div className="card">
-            <div className="eyebrow">What you get</div>
-            <h2 className="section-heading">Everything you need to finish.</h2>
+        </div>
+        <ol className="stage-track">
+          {workbenchStages.map((stage, index) => (
+            <li key={stage}>
+              <span className="stage-num">{String(index + 1).padStart(2, "0")}</span>
+              {stage}
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="shell section" aria-labelledby="deliverables-heading">
+        <p className="section-index">06 · Practical deliverables</p>
+        <div className="editorial-split">
+          <h2 id="deliverables-heading">Bring a real task. Leave with real work.</h2>
+          <p className="section-intro">
+            You choose the task. These are the kinds of work learners complete, or you can bring
+            another small piece of professional or study work you need to finish.
+          </p>
+        </div>
+        <ul className="deliverable-list">
+          {foundingCourse.deliverables.map((deliverable) => (
+            <li key={deliverable}>{deliverable}</li>
+          ))}
+          <li>Your own task: any small piece of work you need to finish.</li>
+        </ul>
+      </section>
+
+      <section className="shell section" aria-labelledby="audience-heading">
+        <p className="section-index">07 · Who it is for</p>
+        <div className="editorial-split">
+          <div>
+            <h2 id="audience-heading">Beginners welcome. No technical background required.</h2>
+            <p className="lede">{foundingCourse.audience}</p>
+            <p className="muted">
+              You need a smartphone or computer, an internet connection, and one task you care about
+              finishing. The lessons are written in plain language and can be completed without an
+              instructor beside you.
+            </p>
+          </div>
+          <div className="panel-soft">
+            <p className="kicker kicker-plain">What enrolment provides</p>
             <ul className="checklist">
               {foundingCourse.includes.map((item) => (
                 <li key={item}>{item}</li>
@@ -182,70 +296,84 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section" aria-labelledby="price-heading">
-        <div className="grid-2">
-          <div className="panel-soft">
-            <div className="eyebrow">Price and access</div>
-            <h2 className="section-heading" id="price-heading">
-              ₦{foundingCourse.priceNaira.toLocaleString("en-NG")}
-            </h2>
-            <p className="mb-0">One-time purchase. 30 days of access from activation.</p>
-            <hr className="divider" />
-            <p className="small mb-0">
-              <strong>Payment status:</strong> the payment account is being restored, so checkout
-              is not open yet. During this pilot, the course administrator activates access
-              manually. When payment opens, a verified payment will activate the same 30-day
-              enrolment automatically. A browser redirect alone will never grant access.
-            </p>
-          </div>
-          <div className="card">
-            <div className="eyebrow">Start here</div>
-            <h2 className="section-heading">Create your account.</h2>
+      <section className="shell section" id="enrol" aria-labelledby="price-heading">
+        <p className="section-index">08 · Fees and access</p>
+        <div className="enrolment-plate">
+          <div>
+            <p className="kicker">One programme · one fee</p>
+            <h2 id="price-heading">₦{foundingCourse.priceNaira.toLocaleString("en-NG")}</h2>
+            <p className="enrolment-terms">One-time purchase · 30 days of access from activation</p>
             <p>
-              Registration is free. It creates your learner account and lets the administrator
-              attach your enrolment. You will not be charged by registering.
+              The fee covers the full programme: five lessons, the practical workbench, human review
+              of your final assignment, and written feedback. There is no subscription.
             </p>
             <div className="btn-row">
-              <Link className="btn" href="/register">
-                Create account
+              <Link className="btn btn-light" href="/register">
+                Create your account
               </Link>
-              <Link className="btn btn-secondary" href="/login">
+              <Link
+                className="btn btn-secondary"
+                href="/login"
+                style={{ color: "var(--ivory)", borderColor: "rgba(247,242,231,0.4)" }}
+              >
                 I already have an account
               </Link>
             </div>
-            <p className="form-note mt-2 mb-0">
-              Your password is stored as a salted hash. We never store or display it in plain text.
+          </div>
+          <div className="panel-soft">
+            <p className="kicker kicker-plain">Payment status</p>
+            <p>
+              <strong>Checkout is not open yet.</strong> The payment account is being restored.
+              During this pilot, the faculty activates a 30-day enrolment manually after your place
+              is confirmed.
             </p>
+            <p>
+              When payment opens, a verified payment will activate the same 30-day enrolment. A
+              browser redirect or a query parameter will never grant access on its own.
+            </p>
+            <p className="tiny mb-0">No card details are requested or stored on this site.</p>
           </div>
         </div>
       </section>
 
-      <section className="section" id="faq" aria-labelledby="faq-heading">
-        <div className="eyebrow">Questions</div>
-        <h2 className="section-heading" id="faq-heading">
-          Frequently asked questions
-        </h2>
-        <div className="faq card mt-3">
-          {foundingCourse.faqs.map((faq) => (
-            <details key={faq.question}>
-              <summary>{faq.question}</summary>
-              <p>{faq.answer}</p>
-            </details>
-          ))}
+      <section className="shell section" id="faq" aria-labelledby="faq-heading">
+        <p className="section-index">09 · Questions</p>
+        <div className="editorial-split">
+          <h2 id="faq-heading">Frequently asked questions</h2>
+          <div className="faq" style={{ marginTop: 0, borderTop: 0 }}>
+            {foundingCourse.faqs.map((faq) => (
+              <details key={faq.question}>
+                <summary>{faq.question}</summary>
+                <p>{faq.answer}</p>
+              </details>
+            ))}
+          </div>
         </div>
       </section>
 
-      <section className="section" aria-labelledby="support-heading">
-        <div className="panel-soft">
-          <div className="eyebrow">Support</div>
-          <h2 className="section-heading" id="support-heading">
-            Need help getting in?
-          </h2>
-          <p className="mb-0">
-            Contact the course administrator through the same channel that shared this course with
-            you. If you registered but cannot open the lessons, your enrolment may still be
-            pending activation.
-          </p>
+      <section className="shell section" id="support" aria-labelledby="support-heading">
+        <p className="section-index">10 · Support</p>
+        <div className="editorial-split">
+          <h2 id="support-heading">Need help getting in?</h2>
+          <div>
+            <p className="lede">
+              Contact the course administrator through the same channel that shared this course with
+              you.
+            </p>
+            <p className="muted">
+              If you registered but cannot open the lessons, your enrolment may still be pending
+              activation. If you have forgotten your password, the administrator can help you reset
+              it during the pilot.
+            </p>
+            <div className="btn-row">
+              <Link className="btn btn-secondary" href="/login">
+                Sign in
+              </Link>
+              <Link className="btn btn-secondary" href="/register">
+                Create an account
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
     </main>

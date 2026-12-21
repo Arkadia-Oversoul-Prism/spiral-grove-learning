@@ -31,7 +31,7 @@ export function AssignmentForm({ courseSlug }: { courseSlug: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate>
+    <form className="workbench-form" onSubmit={handleSubmit} noValidate>
       {error ? (
         <div className="form-error" role="alert">
           {error}
@@ -39,35 +39,47 @@ export function AssignmentForm({ courseSlug }: { courseSlug: string }) {
       ) : null}
       {done ? (
         <div className="form-success" role="status">
-          Your assignment has been submitted for review. You can submit a revised version later if you need to.
+          Your work has been submitted for human review. The score and feedback will appear at the
+          top of this page when the review is complete.
         </div>
       ) : null}
-      {assignmentFields.map((field) => (
-        <div className="field" key={field.key}>
-          <label htmlFor={field.key}>{field.label}</label>
-          <span className="hint">{field.help}</span>
-          <textarea
-            className="textarea"
-            id={field.key}
-            name={field.key}
-            required
-            minLength={field.minLength}
-            maxLength={field.maxLength}
-            placeholder={field.placeholder}
-            value={values[field.key]}
-            onChange={(event) => setValues((current) => ({ ...current, [field.key]: event.target.value }))}
-          />
-          <span className="hint">
-            {values[field.key].trim().length} characters · minimum {field.minLength}
+      {assignmentFields.map((field, index) => (
+        <div className="workbench-field" key={field.key}>
+          <span className="stage-index" aria-hidden="true">
+            {String(index + 1).padStart(2, "0")}
           </span>
+          <div className="field-body">
+            <label htmlFor={field.key}>{field.label}</label>
+            <span className="hint">{field.help}</span>
+            <textarea
+              className="textarea"
+              id={field.key}
+              name={field.key}
+              required
+              minLength={field.minLength}
+              maxLength={field.maxLength}
+              placeholder={field.placeholder}
+              value={values[field.key]}
+              aria-describedby={`${field.key}-count`}
+              onChange={(event) =>
+                setValues((current) => ({ ...current, [field.key]: event.target.value }))
+              }
+            />
+            <span className="char-count" id={`${field.key}-count`}>
+              {values[field.key].trim().length} characters · minimum {field.minLength}
+            </span>
+          </div>
         </div>
       ))}
-      <button className="btn" type="submit" disabled={busy}>
-        {busy ? "Submitting…" : "Submit assignment for review"}
-      </button>
-      <p className="form-note mt-2">
-        A human reviewer scores this against the rubric. Do not include passwords, bank details, or other people&apos;s private data.
-      </p>
+      <div className="workbench-submit">
+        <button className="btn" type="submit" disabled={busy}>
+          {busy ? "Submitting…" : "Submit for human review"}
+        </button>
+        <p className="form-note mt-2 mb-0">
+          A human reviewer scores this against the rubric. Do not include passwords, bank details,
+          or other people&apos;s private data.
+        </p>
+      </div>
     </form>
   );
 }

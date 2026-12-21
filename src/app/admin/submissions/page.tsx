@@ -5,7 +5,7 @@ import { requireAdminPage } from "@/lib/auth";
 import { submissionStatusLabels } from "@/lib/assignment";
 import { formatDateTime } from "@/lib/format";
 
-export const metadata = { title: "Submissions" };
+export const metadata = { title: "Submission queue" };
 
 const filters = [
   { value: "", label: "All" },
@@ -22,28 +22,45 @@ export default async function AdminSubmissionsPage({
   await requireAdminPage();
   const params = await searchParams;
   const submissions = await listAdminSubmissions(params.status);
+  const awaiting = submissions.filter((submission) => submission.status === "SUBMITTED").length;
 
   return (
-    <section className="card">
-      <h2 className="mt-0" style={{ fontSize: 22 }}>
-        Assignment submissions
-      </h2>
-      <div className="tabs" aria-label="Filter submissions">
+    <section aria-labelledby="submissions-heading">
+      <div className="admin-header">
+        <div>
+          <p className="section-index mb-0">Assessment queue</p>
+          <h2 className="display-md" id="submissions-heading">
+            Assignment submissions
+          </h2>
+        </div>
+        <p className="small muted mb-0">
+          {submissions.length} submission{submissions.length === 1 ? "" : "s"} shown
+          {awaiting > 0 ? ` · ${awaiting} awaiting review` : ""}.
+        </p>
+      </div>
+      <p className="small muted">
+        Open a submission to read the full sequence of work, score all five criteria, and write
+        feedback. A human remains responsible for the result.
+      </p>
+      <div className="faculty-filters" aria-label="Filter submissions">
         {filters.map((filter) => {
           const href = filter.value ? `/admin/submissions?status=${filter.value}` : "/admin/submissions";
           const active = (params.status ?? "") === filter.value;
           return (
-            <Link className="tab" key={filter.label} href={href} aria-current={active ? "page" : undefined}>
+            <Link key={filter.label} href={href} aria-current={active ? "page" : undefined}>
               {filter.label}
             </Link>
           );
         })}
       </div>
       {submissions.length === 0 ? (
-        <p className="muted mb-0">No submissions match this filter.</p>
+        <div className="empty-state">
+          <h3>No submissions match this filter.</h3>
+          <p className="muted mb-0">The queue is clear for now.</p>
+        </div>
       ) : (
         <div className="table-wrap">
-          <table>
+          <table className="data-table">
             <thead>
               <tr>
                 <th>Learner</th>

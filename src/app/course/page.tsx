@@ -1,12 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ProgressBar } from "@/components/Status";
 import { requireUserPage } from "@/lib/auth";
 import { foundingCourse } from "@/lib/course";
 import { getLearnerCourseState, summarizeProgress } from "@/lib/enrollment";
 import { formatDate } from "@/lib/format";
 
-export const metadata = { title: "Course overview" };
+export const metadata = { title: "Programme overview" };
 
 export default async function CoursePage() {
   const user = await requireUserPage("/course");
@@ -19,73 +18,113 @@ export default async function CoursePage() {
     state.course.lessons.find((lesson) => lesson.id === progress.nextLessonId) ?? state.course.lessons[0] ?? null;
 
   return (
-    <main className="shell" style={{ padding: "24px 0 20px" }}>
-      <div className="eyebrow">{state.course.code} · Active enrolment</div>
-      <div className="admin-header">
+    <main className="shell page">
+      <header className="page-heading">
         <div>
-          <h1 className="section-heading mt-0">{state.course.title}</h1>
-          <p className="muted mb-0">{state.course.subtitle}</p>
+          <p className="kicker">
+            {state.course.code} · Active programme
+          </p>
+          <h1>{state.course.title}</h1>
+          <p className="lede">{state.course.subtitle}.</p>
         </div>
         {nextLesson ? (
-          <Link className="btn" href={`/course/lessons/${nextLesson.slug}`}>
-            {progress.completed === 0 ? "Start lesson 1" : "Continue learning"}
-          </Link>
-        ) : null}
-      </div>
-
-      <section className="card mt-3">
-        <div className="grid-2">
-          <div>
-            <h2 style={{ fontSize: 20 }}>Your progress</h2>
-            <ProgressBar percent={progress.percent} label="Lessons completed" />
-            <p className="small muted mt-2 mb-0">
-              {progress.completed} of {progress.total} lessons complete · Access ends{" "}
-              {formatDate(state.enrollment?.expiresAt)}.
-            </p>
-          </div>
-          <div>
-            <h2 style={{ fontSize: 20 }}>Final assignment</h2>
-            <p className="small muted">
-              Submit one finished piece of work for human review. Pass mark {state.course.passMark}/100.
-            </p>
-            <Link className="btn btn-secondary btn-small" href="/assignment">
-              Open assignment
+          <div className="btn-row">
+            <Link className="btn" href={`/course/lessons/${nextLesson.slug}`}>
+              {progress.completed === 0 ? "Start lesson one" : "Continue learning"}
             </Link>
           </div>
-        </div>
-      </section>
+        ) : null}
+      </header>
 
-      <section className="card mt-2" aria-labelledby="course-lessons">
-        <h2 className="mt-0" id="course-lessons" style={{ fontSize: 22 }}>
-          Lessons
-        </h2>
-        <div className="lesson-list">
+      <div className="grove-grid">
+        <section className="focus-plate" aria-labelledby="progress-heading">
+          <p className="kicker">Your progress</p>
+          <h2 id="progress-heading">
+            {progress.completed} of {progress.total} lessons complete.
+          </h2>
+          <div className="segmented-progress on-dark" aria-hidden="true">
+            {state.course.lessons.map((lesson) => (
+              <span
+                className={progress.completedIds.has(lesson.id) ? "done" : undefined}
+                key={lesson.id}
+              />
+            ))}
+          </div>
+          <p className="progress-caption">
+            Access ends {formatDate(state.enrollment?.expiresAt)}. Your progress is saved on the
+            server, so you can leave and return on any device.
+          </p>
+          <div className="focus-meta">
+            <span>{state.course.estimatedMinutes} minutes guided reading</span>
+            <span>Five lessons</span>
+            <span>Pass mark {state.course.passMark}/100</span>
+          </div>
+        </section>
+
+        <aside className="workbench-panel" aria-labelledby="assignment-heading">
+          <p className="kicker kicker-plain">The Workbench</p>
+          <h2 id="assignment-heading">One finished piece of work.</h2>
+          <p className="small muted">
+            The final assignment asks you to choose a real task, supply context, draft, review,
+            correct, and submit it for human review against the published rubric.
+          </p>
+          <dl className="meta-list">
+            <div>
+              <dt>Assessment</dt>
+              <dd>Human review</dd>
+            </div>
+            <div>
+              <dt>Rubric</dt>
+              <dd>100 points</dd>
+            </div>
+            <div>
+              <dt>Pass mark</dt>
+              <dd>{state.course.passMark}/100</dd>
+            </div>
+          </dl>
+          <Link className="btn btn-secondary btn-small mt-2" href="/assignment">
+            Open the Workbench
+          </Link>
+        </aside>
+      </div>
+
+      <section className="mt-3" aria-labelledby="course-lessons">
+        <div className="admin-header">
+          <div>
+            <p className="section-index mb-0">Curriculum</p>
+            <h2 id="course-lessons" className="display-md">
+              The five lessons.
+            </h2>
+          </div>
+          <p className="small muted mb-0">Read in order, or return to any completed lesson.</p>
+        </div>
+        <ol className="lesson-ledger">
           {state.course.lessons.map((lesson) => {
             const done = progress.completedIds.has(lesson.id);
+            const isNext = nextLesson?.id === lesson.id;
             return (
-              <div className="lesson-row" key={lesson.id}>
-                <span className="lesson-number" aria-hidden="true">
-                  {done ? "✓" : lesson.position}
+              <li key={lesson.id}>
+                <span className="ledger-num" aria-hidden="true">
+                  {done ? "✓" : String(lesson.position).padStart(2, "0")}
                 </span>
                 <div>
-                  <div className="lesson-title">{lesson.title}</div>
-                  <p className="lesson-summary">{lesson.summary}</p>
+                  <p className="ledger-title">{lesson.title}</p>
+                  <p className="ledger-summary">{lesson.summary}</p>
                 </div>
-                <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 10 }}>
+                <div className="ledger-actions">
+                  <span className={`ledger-state ${done ? "done" : ""}`}>
+                    {done ? "Complete" : isNext ? "Next" : "Ready"}
+                  </span>
                   <span className="tiny muted">{lesson.durationMins} min</span>
                   <Link className="btn btn-ghost btn-small" href={`/course/lessons/${lesson.slug}`}>
                     {done ? "Review" : "Open"}
                   </Link>
                 </div>
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ol>
       </section>
-
-      <p className="tiny muted mt-2">
-        Your progress is saved on the server, so you can leave and return on any device.
-      </p>
     </main>
   );
 }

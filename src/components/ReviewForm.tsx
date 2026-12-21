@@ -40,7 +40,9 @@ export function ReviewForm({
         `/api/admin/submissions/${submissionId}/review`,
         { body: { scores, feedback } },
       );
-      setMessage(`Review saved: ${result.score}/100 - ${result.status === "PASSED" ? "Passed" : "Needs improvement"}.`);
+      setMessage(
+        `Review saved: ${result.score}/100 — ${result.status === "PASSED" ? "Passed" : "Needs improvement"}.`,
+      );
       router.refresh();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not save the review.");
@@ -50,7 +52,7 @@ export function ReviewForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate>
+    <form className="rubric-form" onSubmit={handleSubmit} noValidate>
       {error ? (
         <div className="form-error" role="alert">
           {error}
@@ -61,49 +63,53 @@ export function ReviewForm({
           {message}
         </div>
       ) : null}
-      <div className="table-wrap mb-0">
-        <table>
-          <thead>
-            <tr>
-              <th>Criterion</th>
-              <th>Weight</th>
-              <th>Score</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rubric.map((criterion) => (
-              <tr key={criterion.key}>
-                <td>
-                  <strong>{criterion.label}</strong>
-                  <div className="sub">{criterion.description}</div>
-                </td>
-                <td>{criterion.weight}</td>
-                <td>
-                  <input
-                    className="input"
-                    style={{ width: 90 }}
-                    type="number"
-                    min={0}
-                    max={criterion.weight}
-                    step={1}
-                    required
-                    aria-label={`${criterion.label} score`}
-                    value={scores[criterion.key]}
-                    onChange={(event) =>
-                      setScores((current) => ({ ...current, [criterion.key]: Number(event.target.value) }))
-                    }
-                  />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+
+      <div className="rubric-row" aria-hidden="true">
+        <span className="rubric-weight">Criterion</span>
+        <span className="rubric-weight">Weight</span>
+        <span className="rubric-weight">Score</span>
       </div>
-      <p className="small mt-2">
-        Total: <strong>{total}/100</strong> · Pass mark {passMark} · Result: <strong>{outcome}</strong>
-      </p>
+      {rubric.map((criterion) => (
+        <div className="rubric-row" key={criterion.key}>
+          <div>
+            <div className="rubric-label">{criterion.label}</div>
+            <div className="rubric-desc">{criterion.description}</div>
+          </div>
+          <div className="rubric-weight">{criterion.weight}</div>
+          <input
+            className="input"
+            type="number"
+            min={0}
+            max={criterion.weight}
+            step={1}
+            required
+            aria-label={`${criterion.label} score, maximum ${criterion.weight}`}
+            value={scores[criterion.key]}
+            onChange={(event) =>
+              setScores((current) => ({ ...current, [criterion.key]: Number(event.target.value) }))
+            }
+          />
+        </div>
+      ))}
+
+      <div className="rubric-total">
+        <div>
+          <div className="total-value">{total}/100</div>
+          <div className="total-note">
+            Pass mark {passMark} · Result: <strong>{outcome}</strong>
+          </div>
+        </div>
+        <span className={`badge ${total >= passMark ? "badge-passed" : "badge-revision"}`}>
+          {outcome}
+        </span>
+      </div>
+
       <div className="field">
         <label htmlFor="feedback">Feedback to the learner</label>
+        <span className="hint">
+          Be specific about what worked, what was missing, and what to do next. The learner will see
+          this alongside the criterion scores.
+        </span>
         <textarea
           className="textarea"
           id="feedback"
@@ -114,10 +120,15 @@ export function ReviewForm({
           onChange={(event) => setFeedback(event.target.value)}
           placeholder="What worked, what was missing, and what to do next."
         />
+        <span className="char-count">{feedback.trim().length} characters · minimum 10</span>
       </div>
-      <button className="btn" type="submit" disabled={busy}>
-        {busy ? "Saving review…" : "Save review"}
+      <button className="btn btn-block" type="submit" disabled={busy}>
+        {busy ? "Saving review…" : "Save human review"}
       </button>
+      <p className="form-note mt-2 mb-0">
+        The score and feedback are stored against this submission and the learner&apos;s account.
+        Saving again records a new review timestamp.
+      </p>
     </form>
   );
 }
