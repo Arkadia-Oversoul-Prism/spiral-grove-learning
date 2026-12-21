@@ -63,6 +63,7 @@ model Course {
   updatedAt        DateTime     @updatedAt
   lessons          Lesson[]
   enrollments      Enrollment[]
+  submissions      AssignmentSubmission[]
   @@index([isPublished, createdAt])
 }
 
