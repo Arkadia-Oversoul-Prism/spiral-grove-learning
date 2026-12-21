@@ -35,11 +35,19 @@ export async function getAdminOverview() {
       db.assignmentSubmission.count({ where: { status: "REVISION_REQUIRED" } }),
       db.auditEvent.findMany({
         orderBy: { createdAt: "desc" },
-        take: 10,
+        take: 6,
         include: { user: { select: { email: true } } },
       }),
     ]);
   return { learners, activeEnrollments, awaitingReview, passed, needsImprovement, recentAudit };
+}
+
+export async function listAuditEvents(limit = 200) {
+  return db.auditEvent.findMany({
+    orderBy: { createdAt: "desc" },
+    take: limit,
+    include: { user: { select: { email: true, displayName: true } } },
+  });
 }
 
 export async function listLearners() {

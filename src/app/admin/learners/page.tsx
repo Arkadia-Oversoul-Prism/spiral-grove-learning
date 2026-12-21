@@ -11,19 +11,31 @@ export default async function AdminLearnersPage() {
   const learners = await listLearners();
 
   return (
-    <section className="card">
-      <h2 className="mt-0" style={{ fontSize: 22 }}>
-        Learners
-      </h2>
+    <section aria-labelledby="learners-heading">
+      <div className="admin-header">
+        <div>
+          <p className="section-index mb-0">Directory</p>
+          <h2 className="display-md" id="learners-heading">
+            Learners
+          </h2>
+        </div>
+        <p className="small muted mb-0">
+          {learners.length} learner account{learners.length === 1 ? "" : "s"}. Administrators are not
+          listed here.
+        </p>
+      </div>
       <p className="small muted">
-        {learners.length} learner account{learners.length === 1 ? "" : "s"}. Administrators are not
-        listed here.
+        Open a learner to see their enrolment, lesson progress, submissions, and access controls.
+        Learner records are visible only to authorised administrators.
       </p>
       {learners.length === 0 ? (
-        <p className="muted mb-0">No learners have registered yet.</p>
+        <div className="empty-state">
+          <h3>No learners yet.</h3>
+          <p className="muted mb-0">Registered learners will appear here.</p>
+        </div>
       ) : (
         <div className="table-wrap">
-          <table>
+          <table className="data-table">
             <thead>
               <tr>
                 <th>Learner</th>
@@ -57,7 +69,7 @@ export default async function AdminLearnersPage() {
                     <td className="sub">{learner._count.submissions}</td>
                     <td>
                       <Link className="btn btn-ghost btn-small" href={`/admin/learners/${learner.id}`}>
-                        View
+                        View record
                       </Link>
                     </td>
                   </tr>

@@ -1,11 +1,28 @@
 import Link from "next/link";
-import { ProgressBar, StatusBadge } from "@/components/Status";
+import { StatusBadge } from "@/components/Status";
 import { getLearnerDashboard } from "@/lib/admin";
 import { requireUserPage } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import { submissionStatusLabels } from "@/lib/assignment";
 
-export const metadata = { title: "Your dashboard" };
+export const metadata = { title: "The Grove" };
+
+const stages = [
+  "Choose a real task",
+  "Supply context",
+  "Produce a first draft",
+  "Review critically",
+  "Correct the work",
+  "Submit for review",
+  "Receive human feedback",
+];
+
+function stageFor(status: string | null | undefined): number {
+  if (!status) return 1;
+  if (status === "REVISION_REQUIRED") return 5;
+  if (status === "PASSED") return 8;
+  return 7;
+}
 
 export default async function DashboardPage() {
   const user = await requireUserPage("/dashboard");
@@ -13,10 +30,11 @@ export default async function DashboardPage() {
 
   if (!dashboard) {
     return (
-      <main className="narrow" style={{ padding: "40px 0" }}>
-        <div className="card">
-          <h1 className="section-heading">The course is being prepared.</h1>
-          <p className="muted mb-0">Please check back shortly.</p>
+      <main className="shell page">
+        <div className="empty-state">
+          <p className="kicker kicker-plain">The Grove</p>
+          <h1 className="display-md">The programme is being prepared.</h1>
+          <p className="muted">Please check back shortly.</p>
         </div>
       </main>
     );
@@ -25,146 +43,183 @@ export default async function DashboardPage() {
   const { course, enrollment, hasAccess, progress, completion, accessMessage } = dashboard;
   const nextLesson =
     course.lessons.find((lesson) => lesson.id === progress.nextLessonId) ?? course.lessons[0] ?? null;
-  const latestSubmission = completion.latest;
+  const latest = completion.latest;
+  const currentStage = stageFor(latest?.status);
 
   return (
-    <main className="shell" style={{ padding: "24px 0 20px" }}>
-      <div className="admin-header">
+    <main className="shell page">
+      <header className="page-heading">
         <div>
-          <div className="eyebrow">Learner dashboard</div>
-          <h1 className="section-heading mt-0">Welcome, {user.displayName ?? user.email.split("@")[0]}.</h1>
-          <p className="muted mb-0">Your course, progress, and assignment in one place.</p>
+          <p className="kicker">The Grove · Learner workspace</p>
+          <h1>Good to see you, {user.displayName ?? user.email.split("@")[0]}.</h1>
+          <p className="lede">
+            Your programme, your progress, and the work waiting for you — in one quiet place.
+          </p>
         </div>
         <div className="btn-row">
           {hasAccess && nextLesson ? (
             <Link className="btn" href={`/course/lessons/${nextLesson.slug}`}>
-              {progress.completed === 0 ? "Start lesson 1" : "Continue learning"}
+              {progress.completed === 0 ? "Start lesson one" : "Continue learning"}
             </Link>
           ) : null}
           <Link className="btn btn-secondary" href="/course">
-            Course overview
+            Programme overview
           </Link>
         </div>
-      </div>
+      </header>
 
-      <div className="grid-2 mt-3">
-        <section className="card" aria-labelledby="enrolment-heading">
-          <div className="admin-header">
-            <h2 className="mt-0" id="enrolment-heading" style={{ fontSize: 22 }}>
-              {course.title}
-            </h2>
-            <StatusBadge status={enrollment?.status ?? "NO_ENROLMENT"} label={enrollment ? undefined : "Not enrolled"} />
+      {!hasAccess ? (
+        <div className="notice mt-3">
+          <p className="strong mb-0">{accessMessage}</p>
+          <p className="small muted mb-0">
+            Your account is ready. During the pilot, the faculty activates each place manually. If
+            you have already arranged a place and cannot open the lessons, contact the course
+            administrator through the channel that shared this course with you.
+          </p>
+        </div>
+      ) : null}
+
+      <div className="grove-grid">
+        <section className="focus-plate" aria-labelledby="current-course">
+          <p className="kicker">{course.code} · Your current programme</p>
+          <h2 id="current-course">{course.title}</h2>
+          <p>{course.subtitle}.</p>
+          <div className={`segmented-progress on-dark`} aria-hidden="true">
+            {course.lessons.map((lesson) => (
+              <span
+                className={progress.completedIds.has(lesson.id) ? "done" : undefined}
+                key={lesson.id}
+              />
+            ))}
           </div>
-          <p className="muted">{course.subtitle}</p>
-          <dl className="small" style={{ margin: 0 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "6px 0" }}>
-              <dt className="muted">Access</dt>
-              <dd style={{ margin: 0, textAlign: "right" }}>
-                {hasAccess ? "Active" : accessMessage}
-              </dd>
-            </div>
-            <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "6px 0" }}>
-              <dt className="muted">Access expires</dt>
-              <dd style={{ margin: 0, textAlign: "right" }}>{formatDate(enrollment?.expiresAt)}</dd>
-            </div>
-            <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "6px 0" }}>
-              <dt className="muted">Lessons completed</dt>
-              <dd style={{ margin: 0, textAlign: "right" }}>
-                {progress.completed} of {progress.total}
-              </dd>
-            </div>
-          </dl>
-          <div className="mt-2">
-            <ProgressBar percent={progress.percent} label="Course progress" />
+          <p className="progress-caption">
+            {progress.completed} of {progress.total} lessons complete · Access ends{" "}
+            {formatDate(enrollment?.expiresAt)}.
+          </p>
+          <div className="focus-meta">
+            <span>{hasAccess ? "Enrolment active" : "Access not yet active"}</span>
+            <span>{course.estimatedMinutes} minutes of guided reading</span>
+            <span>Pass mark {course.passMark}/100</span>
           </div>
-          {!hasAccess ? (
-            <div className="form-note mt-2">
-              {accessMessage} During this pilot, access is activated manually by the course
-              administrator. Your account is ready.
+          {hasAccess && nextLesson ? (
+            <div className="btn-row mt-3">
+              <Link className="btn btn-light" href={`/course/lessons/${nextLesson.slug}`}>
+                {progress.completed === 0 ? "Open lesson one" : `Next: ${nextLesson.title}`}
+              </Link>
             </div>
           ) : null}
         </section>
 
-        <section className="card" aria-labelledby="assignment-heading">
+        <aside className="workbench-panel" aria-labelledby="workbench-heading">
           <div className="admin-header">
-            <h2 className="mt-0" id="assignment-heading" style={{ fontSize: 22 }}>
-              Final assignment
-            </h2>
+            <h2 id="workbench-heading">The Workbench</h2>
             <StatusBadge
-              status={latestSubmission ? latestSubmission.status : "NOT_SUBMITTED"}
-              label={latestSubmission ? submissionStatusLabels[latestSubmission.status] : "Not submitted"}
+              status={latest ? latest.status : "NOT_SUBMITTED"}
+              label={latest ? submissionStatusLabels[latest.status] : "Not started"}
             />
           </div>
-          <p className="muted">
-            Produce one finished piece of work and submit it for human review against the rubric.
-            Pass mark: {course.passMark}/100.
+          <p className="small muted">
+            Your final assignment is a real piece of work, reviewed by a person. Pass mark{" "}
+            {course.passMark}/100.
           </p>
-          {completion.latest ? (
-            <dl className="small" style={{ margin: 0 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "6px 0" }}>
-                <dt className="muted">Revision</dt>
-                <dd style={{ margin: 0 }}>#{completion.latest.revisionNumber}</dd>
+          <ol className="workbench-mini">
+            {stages.map((stage, index) => {
+              const number = index + 1;
+              const done = currentStage > number;
+              const current = currentStage === number;
+              return (
+                <li className={`${done ? "done" : ""} ${current ? "current" : ""}`.trim()} key={stage}>
+                  <span>{done ? "✓" : String(number).padStart(2, "0")}</span>
+                  <span>{stage}</span>
+                </li>
+              );
+            })}
+          </ol>
+          {latest ? (
+            <dl className="meta-list mt-2">
+              <div>
+                <dt>Revision</dt>
+                <dd>#{latest.revisionNumber}</dd>
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "6px 0" }}>
-                <dt className="muted">Submitted</dt>
-                <dd style={{ margin: 0 }}>{formatDate(completion.latest.submittedAt)}</dd>
+              <div>
+                <dt>Submitted</dt>
+                <dd>{formatDate(latest.submittedAt)}</dd>
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "6px 0" }}>
-                <dt className="muted">Score</dt>
-                <dd style={{ margin: 0 }}>{completion.latest.score === null ? "Awaiting review" : `${completion.latest.score}/100`}</dd>
+              <div>
+                <dt>Score</dt>
+                <dd>{latest.score === null ? "Awaiting review" : `${latest.score}/100`}</dd>
               </div>
             </dl>
           ) : (
             <p className="small muted mb-0">
-              You can submit once you have an active enrolment. The assignment form is on the
-              assignment page.
+              You can begin the assignment once your enrolment is active. The Workbench explains
+              each stage before you write.
             </p>
           )}
-          <div className="btn-row mt-2">
-            <Link className="btn btn-secondary" href="/assignment">
-              {completion.latest ? "Review your submission" : "Open the assignment"}
-            </Link>
-          </div>
-        </section>
+          <Link className="btn btn-secondary btn-small mt-2" href="/assignment">
+            {latest ? "Review your submission" : "Open the Workbench"}
+          </Link>
+        </aside>
       </div>
 
-      <section className="card mt-2" aria-labelledby="lessons-heading">
-        <h2 className="mt-0" id="lessons-heading" style={{ fontSize: 22 }}>
-          Your lessons
-        </h2>
-        <div className="lesson-list">
+      <section className="mt-3" aria-labelledby="lessons-heading">
+        <div className="admin-header">
+          <div>
+            <p className="section-index mb-0">Your lessons</p>
+            <h2 id="lessons-heading" className="display-md">
+              Read, practise, return.
+            </h2>
+          </div>
+          <p className="small muted mb-0">Progress is saved on the server. You can leave and return on any device.</p>
+        </div>
+        <ol className="lesson-ledger">
           {course.lessons.map((lesson) => {
             const done = progress.completedIds.has(lesson.id);
+            const isNext = nextLesson?.id === lesson.id;
             return (
-              <div className="lesson-row" key={lesson.id}>
-                <span className="lesson-number" aria-hidden="true">
-                  {done ? "✓" : lesson.position}
+              <li key={lesson.id}>
+                <span className="ledger-num" aria-hidden="true">
+                  {done ? "✓" : String(lesson.position).padStart(2, "0")}
                 </span>
                 <div>
-                  <div className="lesson-title">{lesson.title}</div>
-                  <p className="lesson-summary">{lesson.summary}</p>
+                  <p className="ledger-title">{lesson.title}</p>
+                  <p className="ledger-summary">{lesson.summary}</p>
                 </div>
-                <div style={{ marginLeft: "auto" }}>
+                <div className="ledger-actions">
+                  <span className={`ledger-state ${done ? "done" : ""}`}>
+                    {done ? "Complete" : isNext && hasAccess ? "Next" : hasAccess ? "Ready" : "Locked"}
+                  </span>
                   {hasAccess ? (
                     <Link className="btn btn-ghost btn-small" href={`/course/lessons/${lesson.slug}`}>
                       {done ? "Review" : "Open"}
                     </Link>
                   ) : (
-                    <span className="tiny muted">Locked</span>
+                    <span className="tiny muted">Enrolment required</span>
                   )}
                 </div>
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ol>
       </section>
 
-      {completion.latest?.feedback ? (
-        <section className="card mt-2" aria-labelledby="feedback-heading">
-          <h2 className="mt-0" id="feedback-heading" style={{ fontSize: 20 }}>
-            Reviewer feedback
-          </h2>
-          <p className="pre mb-0">{completion.latest.feedback}</p>
+      {latest?.feedback ? (
+        <section className="panel-soft mt-3" aria-labelledby="feedback-heading">
+          <div className="admin-header">
+            <div>
+              <p className="section-index mb-0">Reviewer feedback</p>
+              <h2 id="feedback-heading" className="display-md">
+                {latest.status === "PASSED" ? "Your work passed." : "What to improve."}
+              </h2>
+            </div>
+            <StatusBadge status={latest.status} label={submissionStatusLabels[latest.status]} />
+          </div>
+          <p className="pre mb-0">{latest.feedback}</p>
+          <div className="btn-row mt-2">
+            <Link className="btn btn-secondary btn-small" href="/assignment">
+              See the full assessment
+            </Link>
+          </div>
         </section>
       ) : null}
     </main>

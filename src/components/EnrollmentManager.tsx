@@ -56,7 +56,7 @@ export function EnrollmentManager({
           disabled={busy}
           onClick={() =>
             run(
-              { action: "grant", email, courseSlug, notes: "Activated from learner detail page" },
+              { action: "grant", email, courseSlug, notes: "Activated from learner record" },
               "Enrolment activated. The learner now has 30 days of access.",
             )
           }
@@ -71,7 +71,7 @@ export function EnrollmentManager({
             onClick={() => {
               if (!window.confirm("Suspend this learner's access? Their records are kept.")) return;
               void run(
-                { action: "revoke", enrollmentId, reason: "Suspended from learner detail page" },
+                { action: "revoke", enrollmentId, reason: "Suspended from learner record" },
                 "Enrolment suspended.",
               );
             }}
@@ -151,7 +151,7 @@ export function GrantEnrollmentForm({ courseSlug }: { courseSlug: string }) {
           placeholder="Pilot access approved by owner"
         />
       </div>
-      <button className="btn" type="submit" disabled={busy}>
+      <button className="btn btn-block" type="submit" disabled={busy}>
         {busy ? "Activating…" : "Activate 30-day enrolment"}
       </button>
     </form>

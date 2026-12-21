@@ -8,12 +8,13 @@ const tabs = [
   { href: "/admin/learners", label: "Learners" },
   { href: "/admin/enrollments", label: "Enrolments" },
   { href: "/admin/submissions", label: "Submissions" },
+  { href: "/admin/audit", label: "Audit" },
 ];
 
 export function AdminTabs() {
   const pathname = usePathname();
   return (
-    <nav className="tabs" aria-label="Administration">
+    <nav className="faculty-nav" aria-label="Administration">
       {tabs.map((tab) => {
         const active = tab.href === "/admin" ? pathname === "/admin" : pathname.startsWith(tab.href);
         return (

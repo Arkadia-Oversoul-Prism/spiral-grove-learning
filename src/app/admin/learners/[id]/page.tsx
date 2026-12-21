@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EnrollmentManager } from "@/components/EnrollmentManager";
-import { ProgressBar, StatusBadge } from "@/components/Status";
+import { StatusBadge } from "@/components/Status";
 import { getLearnerDetail } from "@/lib/admin";
 import { requireAdminPage } from "@/lib/auth";
 import { submissionStatusLabels } from "@/lib/assignment";
 import { formatDate, formatDateTime } from "@/lib/format";
 
-export const metadata = { title: "Learner detail" };
+export const metadata = { title: "Learner record" };
 
 export default async function AdminLearnerDetailPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdminPage();
@@ -23,53 +23,56 @@ export default async function AdminLearnerDetailPage({ params }: { params: Promi
   return (
     <div>
       <p className="tiny muted">
-        <Link href="/admin/learners">← All learners</Link>
+        <Link href="/admin/learners">← Learner directory</Link>
       </p>
       <div className="admin-header">
         <div>
-          <h2 className="mt-0" style={{ fontSize: 26 }}>
-            {user.displayName ?? "Unnamed learner"}
-          </h2>
+          <p className="section-index mb-0">Learner record</p>
+          <h2 className="display-md mt-0">{user.displayName ?? "Unnamed learner"}</h2>
           <p className="muted mb-0">{user.email}</p>
         </div>
-        <p className="small muted mb-0">
-          Joined {formatDate(user.createdAt)} · Last sign-in {formatDateTime(user.lastLoginAt)}
-        </p>
+        <div className="faculty-meta">
+          <span>Joined {formatDate(user.createdAt)}</span>
+          <span>Last sign-in {formatDateTime(user.lastLoginAt)}</span>
+        </div>
       </div>
 
       <div className="detail-grid mt-2">
         <div className="stack">
-          <section className="card">
+          <section className="card" aria-labelledby="enrolment-heading">
             <div className="admin-header">
-              <h3 className="mt-0" style={{ fontSize: 20 }}>
-                Enrolment
-              </h3>
+              <div>
+                <p className="section-index mb-0">Access</p>
+                <h3 className="mt-0" id="enrolment-heading" style={{ fontSize: 20 }}>
+                  Enrolment
+                </h3>
+              </div>
               <StatusBadge
                 status={enrollment?.status ?? "NO_ENROLMENT"}
                 label={enrollment ? undefined : "Not enrolled"}
               />
             </div>
             {enrollment ? (
-              <dl className="small" style={{ margin: 0 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "5px 0" }}>
-                  <dt className="muted">Course</dt>
-                  <dd style={{ margin: 0 }}>{enrollment.course.title}</dd>
+              <dl className="meta-list">
+                <div>
+                  <dt>Course</dt>
+                  <dd>{enrollment.course.title}</dd>
                 </div>
-                <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "5px 0" }}>
-                  <dt className="muted">Started</dt>
-                  <dd style={{ margin: 0 }}>{formatDateTime(enrollment.startsAt)}</dd>
+                <div>
+                  <dt>Started</dt>
+                  <dd>{formatDateTime(enrollment.startsAt)}</dd>
                 </div>
-                <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "5px 0" }}>
-                  <dt className="muted">Expires</dt>
-                  <dd style={{ margin: 0 }}>{formatDateTime(enrollment.expiresAt)}</dd>
+                <div>
+                  <dt>Expires</dt>
+                  <dd>{formatDateTime(enrollment.expiresAt)}</dd>
                 </div>
-                <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "5px 0" }}>
-                  <dt className="muted">Source</dt>
-                  <dd style={{ margin: 0 }}>{enrollment.source}</dd>
+                <div>
+                  <dt>Source</dt>
+                  <dd>{enrollment.source}</dd>
                 </div>
-                <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "5px 0" }}>
-                  <dt className="muted">Granted by</dt>
-                  <dd style={{ margin: 0 }}>{enrollment.grantedBy?.email ?? "—"}</dd>
+                <div>
+                  <dt>Granted by</dt>
+                  <dd>{enrollment.grantedBy?.email ?? "—"}</dd>
                 </div>
               </dl>
             ) : (
@@ -84,59 +87,91 @@ export default async function AdminLearnerDetailPage({ params }: { params: Promi
             />
           </section>
 
-          <section className="card">
-            <h3 className="mt-0" style={{ fontSize: 20 }}>
-              Lesson progress
-            </h3>
-            <ProgressBar percent={progress.percent} label="Lessons completed" />
-            <div className="lesson-list mt-2">
-              {lessons.length === 0 ? (
-                <p className="small muted mb-0">No lessons available for this course.</p>
-              ) : (
-                lessons.map((lesson) => (
-                  <div className="lesson-row" key={lesson.id}>
-                    <span className="lesson-number" aria-hidden="true">
-                      {progress.completedIds.has(lesson.id) ? "✓" : lesson.position}
-                    </span>
-                    <div>
-                      <div className="lesson-title">{lesson.title}</div>
-                    </div>
-                  </div>
-                ))
-              )}
+          <section className="card" aria-labelledby="progress-heading">
+            <div className="admin-header">
+              <div>
+                <p className="section-index mb-0">Learning</p>
+                <h3 className="mt-0" id="progress-heading" style={{ fontSize: 20 }}>
+                  Lesson progress
+                </h3>
+              </div>
+              <p className="small muted mb-0">
+                {progress.completed} of {progress.total} complete
+              </p>
             </div>
+            <div className="segmented-progress" aria-hidden="true">
+              {lessons.map((lesson) => (
+                <span className={progress.completedIds.has(lesson.id) ? "done" : undefined} key={lesson.id} />
+              ))}
+            </div>
+            <ol className="lesson-ledger mt-2">
+              {lessons.length === 0 ? (
+                <li>
+                  <span className="ledger-num">—</span>
+                  <div>
+                    <p className="ledger-title">No lessons available for this course.</p>
+                  </div>
+                  <span />
+                </li>
+              ) : (
+                lessons.map((lesson) => {
+                  const done = progress.completedIds.has(lesson.id);
+                  return (
+                    <li key={lesson.id}>
+                      <span className="ledger-num">{done ? "✓" : String(lesson.position).padStart(2, "0")}</span>
+                      <div>
+                        <p className="ledger-title">{lesson.title}</p>
+                      </div>
+                      <span className={`ledger-state ${done ? "done" : ""}`}>
+                        {done ? "Complete" : "Not complete"}
+                      </span>
+                    </li>
+                  );
+                })
+              )}
+            </ol>
           </section>
         </div>
 
-        <section className="card">
-          <h3 className="mt-0" style={{ fontSize: 20 }}>
-            Submissions
-          </h3>
-          {user.submissions.length === 0 ? (
-            <p className="small muted mb-0">No assignment submissions yet.</p>
-          ) : (
-            <div className="stack">
-              {user.submissions.map((submission) => (
-                <div key={submission.id} className="card card-tight" style={{ marginTop: 0 }}>
-                  <div className="admin-header">
-                    <strong>Revision #{submission.revisionNumber}</strong>
-                    <StatusBadge
-                      status={submission.status}
-                      label={submissionStatusLabels[submission.status]}
-                    />
+        <aside className="stack">
+          <section className="card" aria-labelledby="submissions-heading">
+            <p className="section-index mb-0">Assessment</p>
+            <h3 className="mt-0" id="submissions-heading" style={{ fontSize: 20 }}>
+              Submissions
+            </h3>
+            {user.submissions.length === 0 ? (
+              <p className="small muted mb-0">No assignment submissions yet.</p>
+            ) : (
+              <div className="stack">
+                {user.submissions.map((submission) => (
+                  <div key={submission.id} className="panel-soft" style={{ padding: 16 }}>
+                    <div className="admin-header">
+                      <strong>Revision #{submission.revisionNumber}</strong>
+                      <StatusBadge
+                        status={submission.status}
+                        label={submissionStatusLabels[submission.status]}
+                      />
+                    </div>
+                    <p className="tiny muted mt-1">
+                      {formatDateTime(submission.submittedAt)} ·{" "}
+                      {submission.score === null ? "Not scored" : `${submission.score}/100`}
+                    </p>
+                    <Link className="btn btn-ghost btn-small" href={`/admin/submissions/${submission.id}`}>
+                      Open submission
+                    </Link>
                   </div>
-                  <p className="tiny muted mt-1">
-                    {formatDateTime(submission.submittedAt)} ·{" "}
-                    {submission.score === null ? "Not scored" : `${submission.score}/100`}
-                  </p>
-                  <Link className="btn btn-ghost btn-small" href={`/admin/submissions/${submission.id}`}>
-                    Open submission
-                  </Link>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
+                ))}
+              </div>
+            )}
+          </section>
+          <section className="panel-soft">
+            <p className="kicker kicker-plain">Access rule</p>
+            <p className="small mb-0">
+              Changing an enrolment changes what this learner can open. Every grant and suspension
+              is audited against your administrator account.
+            </p>
+          </section>
+        </aside>
       </div>
     </div>
   );

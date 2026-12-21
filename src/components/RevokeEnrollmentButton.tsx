@@ -29,7 +29,11 @@ export function RevokeEnrollmentButton({ enrollmentId }: { enrollmentId: string 
       <button type="button" className="btn btn-ghost btn-small" onClick={revoke} disabled={busy}>
         {busy ? "Suspending…" : "Suspend"}
       </button>
-      {error ? <span className="tiny" style={{ color: "var(--danger)", display: "block" }}>{error}</span> : null}
+      {error ? (
+        <span className="tiny" style={{ color: "var(--danger)", display: "block" }}>
+          {error}
+        </span>
+      ) : null}
     </span>
   );
 }

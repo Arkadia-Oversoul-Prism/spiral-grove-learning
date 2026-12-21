@@ -47,29 +47,31 @@ export default async function AdminSubmissionDetailPage({
   return (
     <div>
       <p className="tiny muted">
-        <Link href="/admin/submissions">← All submissions</Link>
+        <Link href="/admin/submissions">← Submission queue</Link>
       </p>
       <div className="admin-header">
         <div>
-          <h2 className="mt-0" style={{ fontSize: 26 }}>
+          <p className="section-index mb-0">Review · Revision #{submission.revisionNumber}</p>
+          <h2 className="display-md mt-0">
             {submission.user.displayName ?? submission.user.email}
           </h2>
           <p className="muted mb-0">
-            {submission.user.email} · Revision #{submission.revisionNumber} ·{" "}
-            {formatDateTime(submission.submittedAt)}
+            {submission.user.email} · Submitted {formatDateTime(submission.submittedAt)}
+          </p>
+          <p className="tiny muted mb-0">
+            <Link href={`/admin/learners/${submission.user.id}`}>Open learner record</Link>
           </p>
         </div>
         <StatusBadge status={submission.status} label={submissionStatusLabels[submission.status]} />
       </div>
 
-      <div className="detail-grid mt-2">
-        <div className="stack">
-          {fields.map((field) => (
-            <section className="card" key={field.key}>
-              <h3 className="mt-0" style={{ fontSize: 18 }}>
-                {field.label}
-              </h3>
-              <p className="pre mb-0">{submission[field.key]}</p>
+      <div className="review-layout mt-2">
+        <div>
+          {fields.map((field, index) => (
+            <section className="review-section" key={field.key}>
+              <p className="section-index mb-0">Stage {String(index + 1).padStart(2, "0")}</p>
+              <h3>{field.label}</h3>
+              <p className="pre">{submission[field.key]}</p>
             </section>
           ))}
           {submission.previousSubmission ? (
@@ -84,27 +86,33 @@ export default async function AdminSubmissionDetailPage({
         </div>
 
         <aside className="stack">
-          <section className="card">
-            <h3 className="mt-0" style={{ fontSize: 20 }}>
-              Assessment
+          <section className="assessment-panel" aria-labelledby="assessment-heading">
+            <p className="kicker kicker-plain">Human assessment</p>
+            <h3 className="mt-0" id="assessment-heading" style={{ fontSize: 21 }}>
+              Score and feedback
             </h3>
             <p className="small muted">
               Pass mark {submission.course.passMark}/100. The result is derived from the total score.
             </p>
             {submission.score !== null ? (
-              <p className="strong">
-                Current: {submission.score}/100 ·{" "}
-                {submission.status === "PASSED" ? "Passed" : "Needs improvement"}
-              </p>
+              <div className="notice">
+                <p className="strong mb-0">
+                  Current: {submission.score}/100 ·{" "}
+                  {submission.status === "PASSED" ? "Passed" : "Needs improvement"}
+                </p>
+                {submission.reviewedAt ? (
+                  <p className="tiny muted mb-0">
+                    Last reviewed {formatDateTime(submission.reviewedAt)} by{" "}
+                    {submission.reviewer?.displayName ??
+                      submission.reviewer?.email ??
+                      "an administrator"}
+                    .
+                  </p>
+                ) : null}
+              </div>
             ) : (
               <p className="small muted">Not scored yet.</p>
             )}
-            {submission.reviewedAt ? (
-              <p className="tiny muted">
-                Last reviewed {formatDateTime(submission.reviewedAt)} by{" "}
-                {submission.reviewer?.displayName ?? submission.reviewer?.email ?? "an administrator"}.
-              </p>
-            ) : null}
             <ReviewForm
               submissionId={submission.id}
               passMark={submission.course.passMark}
@@ -114,14 +122,16 @@ export default async function AdminSubmissionDetailPage({
           </section>
 
           {submission.revisions.length > 0 ? (
-            <section className="card">
+            <section className="panel-soft">
               <h3 className="mt-0" style={{ fontSize: 18 }}>
                 Later revisions
               </h3>
               <ul className="small mb-0">
                 {submission.revisions.map((revision) => (
                   <li key={revision.id}>
-                    <Link href={`/admin/submissions/${revision.id}`}>Revision #{revision.revisionNumber}</Link>{" "}
+                    <Link href={`/admin/submissions/${revision.id}`}>
+                      Revision #{revision.revisionNumber}
+                    </Link>{" "}
                     · {formatDateTime(revision.submittedAt)} · {submissionStatusLabels[revision.status]}
                   </li>
                 ))}
