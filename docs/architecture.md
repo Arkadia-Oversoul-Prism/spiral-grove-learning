@@ -96,7 +96,22 @@ When account recovery is complete:
 
 Secret keys remain in server-only Vercel environment variables. They are never committed, exposed to client bundles, or sent through chat. Test mode precedes live mode.
 
-## 8. Environments and release discipline
+## 8. Neon database resource
+
+- Neon project: `spiral-grove-learning-production`
+- Project ID: `polished-sky-51956495`
+- Region: AWS Europe West 2 (London), selected as the nearest currently available Neon region to the initial Nigerian audience.
+- PostgreSQL: 17
+- Default branch: `main` (`br-patient-block-bjt505du`)
+- Database: `spiral_grove`
+- Application role: `spiral_grove_app`
+- Compute: autoscaling 0.25–1 CU; account policy currently keeps the endpoint active (suspend timeout 0).
+- Restore history: 6 hours, the maximum allowed by the current Neon account.
+- Connectivity smoke test: PASS — authenticated as `spiral_grove_app`, database `spiral_grove`, PostgreSQL 17.12.
+- Vercel environment: `DATABASE_URL` (pooled) and `DIRECT_URL` (direct) stored as sensitive variables for production, preview, and development. Values are not recorded in Git.
+- Schema has not yet been applied; no learner or course tables have been created.
+
+## 9. Environments and release discipline
 
 - main: production branch, kept deployable.
 - foundation/mobile-learning-platform: isolated implementation branch for this increment.
@@ -104,10 +119,10 @@ Secret keys remain in server-only Vercel environment variables. They are never c
 - Neon database will be a new, isolated project named for Spiral Grove. Existing Arkadia, Rhema, Personal Writer, and Daily Word Engine databases are not reused.
 - Environment variables are configured in Vercel, not committed to Git.
 
-## 9. MVP implementation sequence
+## 10. MVP implementation sequence
 
 1. Foundation and public course page — in progress.
-2. Provision isolated Neon database; validate schema and migrations.
+2. Validate the Prisma schema and apply the initial migration to the provisioned Neon database.
 3. Implement learner identity and session security.
 4. Implement course/lesson persistence and protected lesson delivery.
 5. Implement enrolment, expiry, progress, and assignment submission.
@@ -115,7 +130,7 @@ Secret keys remain in server-only Vercel environment variables. They are never c
 7. Test mobile usability, authorization boundaries, and persistence.
 8. Add Paystack last, after account recovery; run test-mode end-to-end checks before enabling live payments.
 
-## 10. Explicit non-goals for first release
+## 11. Explicit non-goals for first release
 
 - Native Android/iOS apps.
 - AI tutor or automated marking.
