@@ -56,9 +56,10 @@ export async function POST(request: NextRequest) {
         courseId: course.id,
       });
       return NextResponse.json({ authorizationUrl: initialized.authorization_url, reference });
-    } catch (error) {
-      await db.payment.update({ where: { id: payment.id }, data: { status: "FAILED" } });
-      throw error;
+    } catch {
+      // Keep the attempt pending: a network timeout can happen after Paystack has created
+      // the transaction. A verified webhook or callback may still safely fulfil it.
+      throw new ApiError(502, "checkout_unavailable", "Paystack checkout could not be reached. Please retry shortly; do not assume a payment was taken.");
     }
   } catch (error) {
     return apiErrorResponse(error);
