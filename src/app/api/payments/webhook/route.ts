@@ -6,9 +6,11 @@ export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
   const rawBody = await request.text();
+  // Prefer the current timestamped signing-secret header. Fall back to the
+  // deprecated API-secret signature only for integrations not yet migrated.
   const signature =
-    request.headers.get("x-paystack-signature") ??
-    request.headers.get("paystack-signature");
+    request.headers.get("paystack-signature") ??
+    request.headers.get("x-paystack-signature");
   if (!verifyPaystackWebhook(rawBody, signature)) {
     return NextResponse.json({ received: false }, { status: 401 });
   }
@@ -20,9 +22,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ received: false }, { status: 400 });
   }
 
-  if (event.event === "charge.success" && event.data?.reference) {
+  if (event.event === "charge.success") {
+    const reference = event.data?.reference;
+    if (!reference || typeof reference !== "string" || reference.length > 100) {
+      return NextResponse.json({ received: false }, { status: 400 });
+    }
     try {
-      await confirmPaystackPayment(event.data.reference);
+      await confirmPaystackPayment(reference);
     } catch (error) {
       console.error("Paystack webhook processing failed:", error instanceof Error ? error.message : "unknown");
       return NextResponse.json({ received: false }, { status: 500 });
