@@ -22,7 +22,7 @@ export async function GET() {
         application: "ok",
         database,
         configuration,
-        payments: "deferred",
+        payments: process.env.PAYSTACK_SECRET_KEY ? "configured" : "not_configured",
       },
       timestamp: new Date().toISOString(),
     },
