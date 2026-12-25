@@ -93,10 +93,13 @@ export async function confirmPaystackPayment(reference: string): Promise<boolean
   }
 
   await db.$transaction(async (tx) => {
-    const current = await tx.payment.findUnique({ where: { id: payment.id } });
-    if (!current || current.status === "PAID") return;
-
     const now = new Date();
+    const claimed = await tx.payment.updateMany({
+      where: { id: payment.id, status: "PENDING" },
+      data: { status: "PAID", verifiedAt: now },
+    });
+    if (claimed.count !== 1) return;
+
     const expiresAt = calculateAccessExpiry(now, payment.course.accessDays);
     const enrollment = await tx.enrollment.upsert({
       where: { userId_courseId: { userId: payment.userId, courseId: payment.courseId } },
@@ -123,7 +126,7 @@ export async function confirmPaystackPayment(reference: string): Promise<boolean
 
     await tx.payment.update({
       where: { id: payment.id },
-      data: { status: "PAID", verifiedAt: now, enrollmentId: enrollment.id },
+      data: { enrollmentId: enrollment.id },
     });
     await tx.auditEvent.create({
       data: auditRecord({
