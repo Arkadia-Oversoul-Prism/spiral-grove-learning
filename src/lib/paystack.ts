@@ -166,7 +166,7 @@ export function verifyPaystackWebhook(rawBody: string, signature: string | null)
     const timestamp = parts.find((part) => part.startsWith("t="))?.slice(2);
     const signatures = parts
       .filter((part) => part.startsWith("v1="))
-      .map((part) => part.slice(3).split(":").at(-1) ?? "");
+      .map((part) => part.slice(3).split(":").pop() ?? "");
     const seconds = Number(timestamp);
     if (!Number.isFinite(seconds) || Math.abs(Date.now() / 1000 - seconds) > 300) return false;
     const signingSecret = process.env.PAYSTACK_WEBHOOK_SECRET;
