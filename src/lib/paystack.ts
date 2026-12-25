@@ -82,8 +82,14 @@ export async function confirmPaystackPayment(reference: string): Promise<boolean
   if (payment.status === "PAID") return true;
 
   const verified = await verifyPaystackTransaction(reference);
+  if (verified.status !== "success") {
+    await db.payment.updateMany({
+      where: { id: payment.id, status: "PENDING" },
+      data: { status: "FAILED", verifiedAt: new Date() },
+    });
+    return false;
+  }
   if (
-    verified.status !== "success" ||
     verified.reference !== payment.providerReference ||
     verified.amount !== payment.amountKobo ||
     verified.currency !== payment.currency ||
