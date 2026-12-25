@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
 
     const reference = `sg_${Date.now()}_${randomBytes(12).toString("hex")}`;
     const idempotencyKey = randomBytes(24).toString("hex");
-    const payment = await db.payment.create({
+    await db.payment.create({
       data: {
         userId: user.id,
         courseId: course.id,
