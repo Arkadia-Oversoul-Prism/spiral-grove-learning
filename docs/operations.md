@@ -11,7 +11,7 @@ This runbook covers local setup, database migrations, course seeding, and admini
 | `AUTH_SECRET` | At least 16 characters. Keys IP hashing. Required in production. |
 | `APP_URL` | Public application origin, for example `https://learn.example.com`. |
 
-Paystack variables are intentionally absent. Payment integration is deferred until the owner recovers access to the Paystack account.
+Paystack checkout is implemented behind server-only environment variables. Keep test keys in Vercel Preview until the test workflow is accepted; never expose secret keys in client variables or commit them.
 
 Local sandboxes may export a `DATABASE_URL` for another project. Local scripts call `scripts/load-env.ts`, which loads `.env` over ambient values. When starting Next.js locally, source `.env` first:
 
@@ -73,3 +73,17 @@ The script exercises registration, login, logout, enrolment entitlement, lesson 
 - Bootstrap the administrator out of band; never through the public registration form.
 - The health endpoint is `/api/health` and reports database connectivity.
 - Do not promote a preview deployment or merge to `main` without owner approval.
+
+
+## Paystack test-mode checkout
+
+Required server-only variables:
+
+- `PAYSTACK_SECRET_KEY`: test secret key for test-mode checkout. Never prefix with `NEXT_PUBLIC_`.
+- `PAYSTACK_WEBHOOK_SECRET`: optional modern signing secret (`whsec_...`) when the Paystack dashboard provides one. If unset, legacy `x-paystack-signature` verification uses the secret key.
+
+Configure the Paystack webhook URL to `https://<preview-host>/api/payments/webhook` for the test environment. Subscribe to `charge.success`. The callback URL is `/payment/complete`.
+
+The server derives amount and currency from the published course record; clients cannot choose an amount. A payment is fulfilled only after the server verifies the transaction with Paystack and matches reference, amount, currency, and customer email. The successful verification and 30-day enrolment activation are committed together, with a conditional payment-state claim to prevent duplicate fulfilment. Webhook signatures are checked against the raw request body before processing.
+
+Test with Paystack test credentials and test payment details only. Verify: checkout redirect, successful payment, webhook delivery, callback verification, 30-day enrolment, repeated webhook delivery, wrong amount/reference rejection, and failed/abandoned payment remaining unenrolled. Do not switch to live credentials or enable live transactions until Paystack approves the business and the owner explicitly authorizes launch.
