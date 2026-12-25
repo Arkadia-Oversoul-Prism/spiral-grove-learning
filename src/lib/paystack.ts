@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { db } from "@/lib/db";
 import { calculateAccessExpiry } from "@/lib/entitlements";
 import { auditRecord } from "@/lib/audit";
+import { matchesPaystackPayment, terminalPaymentStatus, type PaystackVerifiedPayment } from "@/lib/paystack-validation";
 
 const API = "https://api.paystack.co";
 
@@ -44,21 +45,13 @@ export async function initializePaystackTransaction(input: {
     message?: string;
     data?: { authorization_url?: string; access_code?: string; reference?: string };
   };
-  if (!response.ok || !payload.status || !payload.data?.authorization_url) {
+  if (!response.ok || !payload.status || !payload.data?.authorization_url || payload.data.reference !== input.reference) {
     throw new Error("Paystack could not initialize this transaction.");
   }
   return payload.data;
 }
 
-type VerifiedTransaction = {
-  status: string;
-  reference: string;
-  amount: number;
-  currency: string;
-  customer?: { email?: string };
-};
-
-export async function verifyPaystackTransaction(reference: string): Promise<VerifiedTransaction> {
+export async function verifyPaystackTransaction(reference: string): Promise<PaystackVerifiedPayment> {
   const response = await fetch(
     `${API}/transaction/verify/${encodeURIComponent(reference)}`,
     {
@@ -66,7 +59,7 @@ export async function verifyPaystackTransaction(reference: string): Promise<Veri
       cache: "no-store",
     },
   );
-  const payload = await response.json() as { status?: boolean; data?: VerifiedTransaction };
+  const payload = await response.json() as { status?: boolean; data?: PaystackVerifiedPayment };
   if (!response.ok || !payload.status || !payload.data) {
     throw new Error("Paystack transaction verification failed.");
   }
@@ -80,21 +73,35 @@ export async function confirmPaystackPayment(reference: string): Promise<boolean
   });
   if (!payment) return false;
   if (payment.status === "PAID") return true;
+  if (payment.status !== "PENDING") return false;
 
   const verified = await verifyPaystackTransaction(reference);
-  if (verified.status !== "success") {
+  const terminalStatus = terminalPaymentStatus(verified.status);
+  if (terminalStatus) {
+    await db.payment.updateMany({
+      where: { id: payment.id, status: "PENDING" },
+      data: { status: terminalStatus, verifiedAt: new Date() },
+    });
+    return false;
+  }
+
+  // Pending/processing/ongoing transactions are not failures and must not be
+  // fulfilled. A later callback or webhook can safely verify them again.
+  if (verified.status !== "success") return false;
+
+  const matched = matchesPaystackPayment(verified, {
+    reference: payment.providerReference ?? "",
+    amountKobo: payment.amountKobo,
+    currency: payment.currency,
+    email: payment.user.email,
+  });
+  if (!matched) {
+    // A successful but mismatched transaction is quarantined as FAILED.
+    // It never grants access and cannot be resurrected by a later duplicate.
     await db.payment.updateMany({
       where: { id: payment.id, status: "PENDING" },
       data: { status: "FAILED", verifiedAt: new Date() },
     });
-    return false;
-  }
-  if (
-    verified.reference !== payment.providerReference ||
-    verified.amount !== payment.amountKobo ||
-    verified.currency !== payment.currency ||
-    verified.customer?.email?.toLowerCase() !== payment.user.email.toLowerCase()
-  ) {
     return false;
   }
 
@@ -145,9 +152,13 @@ export async function confirmPaystackPayment(reference: string): Promise<boolean
         metadata: {
           provider: "PAYSTACK",
           reference,
-          amountKobo: payment.amountKobo,
+          requestedAmountKobo: payment.amountKobo,
+          customerAmountKobo: verified.amount,
+          feesKobo: verified.fees ?? null,
           currency: payment.currency,
           enrollmentId: enrollment.id,
+          accessDays: payment.course.accessDays,
+          startsAt: now.toISOString(),
           expiresAt: expiresAt.toISOString(),
         },
       }),
@@ -166,15 +177,15 @@ function safeHexEqual(a: string, b: string): boolean {
 export function verifyPaystackWebhook(rawBody: string, signature: string | null): boolean {
   if (!signature) return false;
 
-  // Current Paystack webhook signing-secret format: t=<unix>,v1=<key-id>:<hex>.
+  // Paystack-Signature uses t=<unix>,v1=<key-id>:<hex> and the whsec_ secret.
   if (signature.includes("t=") && signature.includes("v1=")) {
-    const parts = signature.split(",");
+    const parts = signature.split(",").map((part) => part.trim());
     const timestamp = parts.find((part) => part.startsWith("t="))?.slice(2);
     const signatures = parts
       .filter((part) => part.startsWith("v1="))
-      .map((part) => part.slice(3).split(":").pop() ?? "");
+      .map((part) => part.slice(3).split(":").slice(1).join(":"));
     const seconds = Number(timestamp);
-    if (!Number.isFinite(seconds) || Math.abs(Date.now() / 1000 - seconds) > 300) return false;
+    if (!timestamp || !Number.isFinite(seconds) || Math.abs(Date.now() / 1000 - seconds) > 300) return false;
     const signingSecret = process.env.PAYSTACK_WEBHOOK_SECRET;
     if (!signingSecret) return false;
     const expected = createHmac("sha512", signingSecret)
@@ -183,7 +194,7 @@ export function verifyPaystackWebhook(rawBody: string, signature: string | null)
     return signatures.some((candidate) => safeHexEqual(candidate, expected));
   }
 
-  // Legacy x-paystack-signature uses the Paystack secret key over the raw body.
+  // Deprecated X-Paystack-Signature uses the API secret over the raw body.
   try {
     const expected = createHmac("sha512", secretKey()).update(rawBody).digest("hex");
     return safeHexEqual(signature, expected);
