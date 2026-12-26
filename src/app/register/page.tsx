@@ -41,8 +41,9 @@ export default async function RegisterPage({
             <p className="kicker kicker-plain">Create your learner account</p>
             <h1>Begin the first programme.</h1>
             <p className="muted">
-              Registration is free and does not charge you. It creates your account so the faculty
-              can activate your enrolment during the pilot.
+              Registration is free and does not charge you. After creating your account, open your learner
+              dashboard to complete the ₦3,000 Flutterwave checkout. Your 30-day course access activates
+              automatically after the payment is verified.
             </p>
             <AuthForm mode="register" next={next} />
             <hr className="divider" />

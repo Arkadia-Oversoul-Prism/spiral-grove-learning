@@ -44,8 +44,9 @@ export default function HomePage() {
             </Link>
           </div>
           <p className="hero-note">
-            The first programme is open now. Payment is being restored, so pilot places are
-            activated by the faculty after registration. No card details are requested on this site.
+            The first programme is open. Create your learner account, then complete the ₦3,000 Flutterwave
+            checkout from your dashboard. Your 30-day access begins automatically after payment is
+            verified.
           </p>
           <div className="hero-facts" aria-label="At a glance">
             <span>Five lessons</span>
@@ -89,7 +90,8 @@ export default function HomePage() {
             Create your learner account
           </Link>
           <p className="tiny">
-            Registration is free. The faculty activates your enrolment during the pilot.
+            Create your account, then pay securely through Flutterwave from your learner dashboard. Access
+            activates automatically after payment is verified.
           </p>
         </aside>
       </section>
@@ -323,13 +325,14 @@ export default function HomePage() {
           <div className="panel-soft">
             <p className="kicker kicker-plain">Payment status</p>
             <p>
-              <strong>Checkout is not open yet.</strong> The payment account is being restored.
-              During this pilot, the faculty activates a 30-day enrolment manually after your place
-              is confirmed.
+              <strong>Checkout is available through Flutterwave.</strong> Complete the ₦3,000 payment on
+              Flutterwave&apos;s secure hosted checkout. Your 30-day enrolment activates automatically only
+              after our server verifies the transaction with Flutterwave.
             </p>
             <p>
-              When payment opens, a verified payment will activate the same 30-day enrolment. A
-              browser redirect or a query parameter will never grant access on its own.
+              A browser redirect or a query parameter never grants access on its own. If confirmation is
+              delayed, keep your payment reference and contact support. Do not pay again while the
+              transaction is being checked.
             </p>
             <p className="tiny mb-0">No card details are requested or stored on this site.</p>
           </div>

@@ -1,0 +1,55 @@
+name: Quality gates
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, feat/paystack-test-mode]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Typecheck, tests, lint, and schema validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/spiral_grove
+      DIRECT_URL: postgresql://ci:ci@localhost:5432/spiral_grove
+      AUTH_SECRET: ci-only-secret-that-is-not-used-for-deployment
+      APP_URL: http://localhost:3000
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npx prisma generate
+
+      - name: TypeScript
+        run: npm run typecheck
+
+      - name: Unit and payment safety tests
+        run: npm test
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Full dependency audit
+        run: npm audit
+
+      - name: Prisma schema validation
+        run: npx prisma validate
