@@ -44,7 +44,7 @@ export default function HomePage() {
             </Link>
           </div>
           <p className="hero-note">
-            The first programme is open. Create your learner account, then complete the ₦3,000 Paystack
+            The first programme is open. Create your learner account, then complete the ₦3,000 Flutterwave
             checkout from your dashboard. Your 30-day access begins automatically after payment is
             verified.
           </p>
