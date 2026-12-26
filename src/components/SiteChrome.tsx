@@ -98,7 +98,6 @@ export function SiteFooter() {
         </div>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} Spiral Grove Living University</span>
-          <span>Payment activation is handled manually during the pilot.</span>
         </div>
       </div>
     </footer>
