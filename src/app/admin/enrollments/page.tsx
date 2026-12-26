@@ -98,8 +98,9 @@ export default async function AdminEnrollmentsPage() {
           <GrantEnrollmentForm courseSlug={foundingCourse.slug} />
           <hr className="divider" />
           <p className="tiny muted mb-0">
-            Payment is still being restored. A manual grant is the only way to activate access
-            during the pilot; no payment is simulated.
+            Online checkout is handled by Flutterwave. Use manual grants only for complimentary
+            pilot places, scholarships, or approved support cases. A manual grant does not record
+            a payment and must never be used to simulate one.
           </p>
         </aside>
       </div>
