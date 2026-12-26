@@ -14,6 +14,7 @@ function digest(secret: string, value: string): string {
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
 });
 
 describe("Paystack webhook signature verification", () => {
