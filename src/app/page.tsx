@@ -326,7 +326,7 @@ export default function HomePage() {
             <p className="kicker kicker-plain">Payment status</p>
             <p>
               <strong>Checkout is available through Paystack.</strong> Complete the ₦3,000 payment on
-              Paystack's secure hosted checkout. Your 30-day enrolment activates automatically only
+              Paystack&apos;s secure hosted checkout. Your 30-day enrolment activates automatically only
               after our server verifies the transaction with Paystack.
             </p>
             <p>
