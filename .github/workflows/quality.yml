@@ -33,6 +33,10 @@ jobs:
           node-version: 22
           cache: npm
 
+      - name: Use npm 11 for deterministic lockfile refresh
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/paystack-test-mode'
+        run: npm install --global npm@11
+
       - name: Refresh lockfile for audited dependency versions
         if: github.event_name == 'push' && github.ref == 'refs/heads/feat/paystack-test-mode'
         run: |
