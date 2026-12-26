@@ -20,6 +20,7 @@ jobs:
     timeout-minutes: 15
     env:
       DATABASE_URL: postgresql://ci:ci@localhost:5432/spiral_grove
+      DIRECT_URL: postgresql://ci:ci@localhost:5432/spiral_grove
       AUTH_SECRET: ci-only-secret-that-is-not-used-for-deployment
       APP_URL: http://localhost:3000
     steps:
@@ -46,6 +47,9 @@ jobs:
 
       - name: ESLint
         run: npm run lint
+
+      - name: Production dependency audit
+        run: npm audit --omit=dev
 
       - name: Prisma schema validation
         run: npx prisma validate
