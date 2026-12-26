@@ -99,9 +99,28 @@ export async function confirmFlutterwavePayment(reference: string, transactionId
 
   const terminalStatus = terminalFlutterwaveStatus(verified.status);
   if (terminalStatus) {
-    await db.payment.updateMany({
-      where: { id: payment.id, status: "PENDING" },
-      data: { status: terminalStatus, verifiedAt: new Date() },
+    await db.$transaction(async (tx) => {
+      const now = new Date();
+      const changed = await tx.payment.updateMany({
+        where: { id: payment.id, status: "PENDING" },
+        data: { status: terminalStatus, verifiedAt: now },
+      });
+      if (changed.count !== 1) return;
+      await tx.auditEvent.create({
+        data: auditRecord({
+          actorType: "SYSTEM",
+          userId: payment.userId,
+          eventType: "payment.verification_terminal",
+          entityType: "Payment",
+          entityId: payment.id,
+          metadata: {
+            provider: "FLUTTERWAVE",
+            reference,
+            providerStatus: verified.status,
+            resultingStatus: terminalStatus,
+          },
+        }),
+      });
     });
     return false;
   }
@@ -114,9 +133,31 @@ export async function confirmFlutterwavePayment(reference: string, transactionId
     email: payment.user.email,
   });
   if (!matched) {
-    await db.payment.updateMany({
-      where: { id: payment.id, status: "PENDING" },
-      data: { status: "FAILED", verifiedAt: new Date() },
+    await db.$transaction(async (tx) => {
+      const now = new Date();
+      const changed = await tx.payment.updateMany({
+        where: { id: payment.id, status: "PENDING" },
+        data: { status: "FAILED", verifiedAt: now },
+      });
+      if (changed.count !== 1) return;
+      await tx.auditEvent.create({
+        data: auditRecord({
+          actorType: "SYSTEM",
+          userId: payment.userId,
+          eventType: "payment.verification_rejected",
+          entityType: "Payment",
+          entityId: payment.id,
+          metadata: {
+            provider: "FLUTTERWAVE",
+            reference,
+            providerTransactionId: verified.id,
+            reason: "verified_transaction_did_not_match_order",
+            verifiedStatus: verified.status,
+            verifiedAmountNaira: verified.amount,
+            verifiedCurrency: verified.currency,
+          },
+        }),
+      });
     });
     return false;
   }
