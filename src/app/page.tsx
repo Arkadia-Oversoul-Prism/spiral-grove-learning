@@ -90,7 +90,7 @@ export default function HomePage() {
             Create your learner account
           </Link>
           <p className="tiny">
-            Create your account, then pay securely through Paystack from your learner dashboard. Access
+            Create your account, then pay securely through Flutterwave from your learner dashboard. Access
             activates automatically after payment is verified.
           </p>
         </aside>
@@ -326,7 +326,7 @@ export default function HomePage() {
             <p className="kicker kicker-plain">Payment status</p>
             <p>
               <strong>Checkout is available through Paystack.</strong> Complete the ₦3,000 payment on
-              Paystack&apos;s secure hosted checkout. Your 30-day enrolment activates automatically only
+              Flutterwave&apos;s secure hosted checkout. Your 30-day enrolment activates automatically only
               after our server verifies the transaction with Paystack.
             </p>
             <p>
