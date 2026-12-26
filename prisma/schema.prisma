@@ -10,6 +10,7 @@ datasource db {
 
 enum UserRole {
   LEARNER
+  OPERATIONS
   ADMIN
 }
 
@@ -31,6 +32,7 @@ enum SubmissionStatus {
 enum AuditActorType {
   SYSTEM
   LEARNER
+  OPERATIONS
   ADMIN
 }
 
@@ -40,6 +42,14 @@ enum PaymentStatus {
   FAILED
   ABANDONED
   REFUNDED
+}
+
+enum LeadStage {
+  NEW
+  CONTACTED
+  QUALIFIED
+  CONVERTED
+  LOST
 }
 
 model User {
@@ -58,6 +68,8 @@ model User {
   sessions      Session[]
   auditEvents   AuditEvent[]
   payments      Payment[]
+  ownedLeads    Lead[]       @relation("LeadOwner")
+  createdLeads  Lead[]       @relation("LeadCreator")
   @@index([createdAt])
 }
 
@@ -205,6 +217,29 @@ model Payment {
   enrollment        Enrollment?   @relation(fields: [enrollmentId], references: [id], onDelete: SetNull)
   @@index([userId, createdAt])
   @@index([status, createdAt])
+}
+
+model Lead {
+  id               String    @id @default(cuid())
+  name             String
+  email            String?
+  phone            String?
+  organization     String?
+  source           String?
+  stage            LeadStage @default(NEW)
+  notes            String?   @db.Text
+  nextFollowUpAt   DateTime?
+  lastContactedAt  DateTime?
+  assignedToId     String?
+  createdById      String
+  convertedUserId  String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  assignedTo       User?     @relation("LeadOwner", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdBy        User      @relation("LeadCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  @@index([stage, nextFollowUpAt])
+  @@index([assignedToId, stage])
+  @@index([createdAt])
 }
 
 model AuditEvent {
