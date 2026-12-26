@@ -42,6 +42,21 @@ export async function POST(request: NextRequest) {
       await recordAudit({ actorType: actor.role, actorId: actor.id, userId: actor.id, eventType: "LEAD_CREATED", entityType: "Lead", entityId: lead.id, metadata: { stage: lead.stage, source: lead.source }, ipHash });
       return NextResponse.json({ lead }, { status: 201 });
     }
+    if (action === "activity") {
+      const id = requireText(body.id, "Lead", { min: 1, max: 60 });
+      const existing = await db.lead.findUnique({ where: { id } });
+      if (!existing) throw new ApiError(404, "lead_not_found", "That lead does not exist.");
+      if (actor.role === "OPERATIONS" && existing.assignedToId !== actor.id) throw new ApiError(403, "not_assigned", "You can only update leads assigned to you.");
+      const note = requireText(body.body, "Interaction note", { min: 2, max: 2000 });
+      const type: LeadActivityType = body.type === "NOTE" ? "NOTE" : "CONTACT";
+      const lead = await db.$transaction(async tx => {
+        if (type === "CONTACT") await tx.lead.update({ where: { id }, data: { lastContactedAt: new Date() } });
+        await tx.leadActivity.create({ data: { leadId: id, actorId: actor.id, type, body: note } });
+        return tx.lead.findUniqueOrThrow({ where: { id }, include: { assignedTo: { select: { displayName: true, email: true } }, activities: { orderBy: { createdAt: "desc" }, take: 20, include: { actor: { select: { displayName: true, email: true } } } } } });
+      });
+      await recordAudit({ actorType: actor.role, actorId: actor.id, userId: actor.id, eventType: "LEAD_ACTIVITY_RECORDED", entityType: "Lead", entityId: id, metadata: { type }, ipHash });
+      return NextResponse.json({ lead });
+    }
     if (action === "update") {
       const id = requireText(body.id, "Lead", { min: 1, max: 60 }), existing = await db.lead.findUnique({ where: { id } });
       if (!existing) throw new ApiError(404, "lead_not_found", "That lead does not exist.");
