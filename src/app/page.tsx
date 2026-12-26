@@ -186,6 +186,7 @@ export default function HomePage() {
             </li>
           ))}
         </ol>
+        <p className="mt-2"><Link className="link-arrow" href="/sample-lesson">Read a free sample lesson before enrolling</Link></p>
         <div className="availability">
           <div>
             <span className="status-line">Available now</span>
@@ -360,15 +361,14 @@ export default function HomePage() {
           <h2 id="support-heading">Need help getting in?</h2>
           <div>
             <p className="lede">
-              Contact the course administrator through the same channel that shared this course with
-              you.
+              Contact the Spiral Grove support team directly. We can help with account access, enrolment status, payment confirmation and course questions.
             </p>
             <p className="muted">
-              If you registered but cannot open the lessons, your enrolment may still be pending
-              activation. If you have forgotten your password, the administrator can help you reset
-              it during the pilot.
+              If payment confirmation is delayed, keep your transaction reference and do not pay again while it is being checked. Never send your password, card PIN or one-time passcode to anyone.
             </p>
             <div className="btn-row">
+              <a className="btn" href="mailto:spiralcommand.network@gmail.com">Email support</a>
+              <a className="btn btn-secondary" href="https://wa.me/2348144942818">WhatsApp support</a>
               <Link className="btn btn-secondary" href="/login">
                 Sign in
               </Link>
