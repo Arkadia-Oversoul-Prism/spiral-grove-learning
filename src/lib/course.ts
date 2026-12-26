@@ -52,7 +52,7 @@ export const foundingCourse = {
     {
       question: "How do I get access after paying?",
       answer:
-        "Create your learner account, then open your dashboard and choose the ₦3,000 Paystack checkout. You will complete payment on Paystack's secure hosted page. Your 30-day enrolment activates automatically only after our server verifies the payment. If confirmation is delayed, keep your payment reference and contact support; do not pay again while the transaction is being checked.",
+        "Create your learner account, then open your dashboard and choose the ₦3,000 Flutterwave checkout. You will complete payment on Flutterwave's secure hosted page. Your 30-day enrolment activates automatically only after our server verifies the payment. If confirmation is delayed, keep your payment reference and contact support; do not pay again while the transaction is being checked.",
     },
     {
       question: "Is my assignment marked by AI?",
