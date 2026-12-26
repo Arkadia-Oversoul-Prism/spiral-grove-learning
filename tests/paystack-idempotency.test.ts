@@ -101,7 +101,7 @@ describe("Paystack fulfilment idempotency", () => {
     expect(mockTx.auditEvent.create).not.toHaveBeenCalled();
   });
 
-  it("quarantines a successful transaction with a mismatched requested amount", async () =>
+  it("quarantines a successful transaction with a mismatched requested amount", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({
