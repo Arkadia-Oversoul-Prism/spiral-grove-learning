@@ -77,7 +77,31 @@ describe("Paystack fulfilment idempotency", () => {
     expect(mockTx.auditEvent.create).toHaveBeenCalledTimes(1);
   });
 
-  it("quarantines a successful transaction with a mismatched requested amount", async () => {
+  it.each([
+    ["failed", "FAILED"],
+    ["abandoned", "ABANDONED"],
+    ["reversed", "REFUNDED"],
+  ] as const)("does not activate access for a %s transaction", async (providerStatus, paymentStatus) => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        status: true,
+        data: { ...verified, status: providerStatus },
+      }),
+    }));
+
+    const result = await confirmPaystackPayment(reference);
+
+    expect(result).toBe(false);
+    expect(mockDb.payment.updateMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { id: payment.id, status: "PENDING" },
+      data: { status: paymentStatus, verifiedAt: expect.any(Date) },
+    }));
+    expect(mockTx.enrollment.upsert).not.toHaveBeenCalled();
+    expect(mockTx.auditEvent.create).not.toHaveBeenCalled();
+  });
+
+  it("quarantines a successful transaction with a mismatched requested amount", async () =>
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({
