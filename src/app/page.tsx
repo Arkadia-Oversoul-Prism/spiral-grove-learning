@@ -325,9 +325,9 @@ export default function HomePage() {
           <div className="panel-soft">
             <p className="kicker kicker-plain">Payment status</p>
             <p>
-              <strong>Checkout is available through Paystack.</strong> Complete the ₦3,000 payment on
+              <strong>Checkout is available through Flutterwave.</strong> Complete the ₦3,000 payment on
               Flutterwave&apos;s secure hosted checkout. Your 30-day enrolment activates automatically only
-              after our server verifies the transaction with Paystack.
+              after our server verifies the transaction with Flutterwave.
             </p>
             <p>
               A browser redirect or a query parameter never grants access on its own. If confirmation is
