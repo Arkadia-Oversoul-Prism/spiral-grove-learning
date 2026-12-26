@@ -10,6 +10,7 @@ datasource db {
 
 enum UserRole {
   LEARNER
+  OPERATIONS
   ADMIN
 }
 
@@ -31,6 +32,7 @@ enum SubmissionStatus {
 enum AuditActorType {
   SYSTEM
   LEARNER
+  OPERATIONS
   ADMIN
 }
 
@@ -40,6 +42,21 @@ enum PaymentStatus {
   FAILED
   ABANDONED
   REFUNDED
+}
+
+enum LeadStage {
+  NEW
+  CONTACTED
+  QUALIFIED
+  CONVERTED
+  LOST
+}
+
+enum LeadActivityType {
+  CONTACT
+  NOTE
+  STAGE_CHANGE
+  FOLLOW_UP
 }
 
 model User {
@@ -58,6 +75,9 @@ model User {
   sessions      Session[]
   auditEvents   AuditEvent[]
   payments      Payment[]
+  ownedLeads    Lead[]       @relation("LeadOwner")
+  createdLeads  Lead[]       @relation("LeadCreator")
+  leadActivities LeadActivity[]
   @@index([createdAt])
 }
 
@@ -205,6 +225,42 @@ model Payment {
   enrollment        Enrollment?   @relation(fields: [enrollmentId], references: [id], onDelete: SetNull)
   @@index([userId, createdAt])
   @@index([status, createdAt])
+}
+
+model Lead {
+  id               String    @id @default(cuid())
+  name             String
+  email            String?
+  phone            String?
+  organization     String?
+  source           String?
+  stage            LeadStage @default(NEW)
+  notes            String?   @db.Text
+  nextFollowUpAt   DateTime?
+  lastContactedAt  DateTime?
+  assignedToId     String?
+  createdById      String
+  convertedUserId  String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  assignedTo       User?     @relation("LeadOwner", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdBy        User      @relation("LeadCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  activities       LeadActivity[]
+  @@index([stage, nextFollowUpAt])
+  @@index([assignedToId, stage])
+  @@index([createdAt])
+}
+
+model LeadActivity {
+  id        String           @id @default(cuid())
+  leadId    String
+  actorId   String
+  type      LeadActivityType
+  body      String           @db.Text
+  createdAt DateTime         @default(now())
+  lead      Lead             @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  actor     User             @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  @@index([leadId, createdAt])
 }
 
 model AuditEvent {
