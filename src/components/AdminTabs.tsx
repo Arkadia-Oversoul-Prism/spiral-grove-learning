@@ -10,6 +10,7 @@ const tabs = [
   { href: "/admin/submissions", label: "Submissions" },
   { href: "/admin/audit", label: "Audit" },
   { href: "/admin/team", label: "Team access" },
+  { href: "/admin/commercial", label: "Commercial report" },
   { href: "/operations/leads", label: "Lead pipeline" },
 ];
 

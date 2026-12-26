@@ -93,11 +93,16 @@ export function SiteFooter() {
             <Link href="/register">Create an account</Link>
             <Link href="/login">Sign in</Link>
             <Link href="/dashboard">The Grove</Link>
+            <Link href="/sample-lesson">Free sample lesson</Link>
             <Link href="/#support">Support</Link>
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/terms">Programme terms</Link>
+            <Link href="/refunds">Refunds</Link>
           </div>
         </div>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} Spiral Grove Living University</span>
+          <span>Support: <a href="mailto:spiralcommand.network@gmail.com">spiralcommand.network@gmail.com</a> · <a href="https://wa.me/2348144942818">WhatsApp +234 814 494 2818</a></span>
         </div>
       </div>
     </footer>
