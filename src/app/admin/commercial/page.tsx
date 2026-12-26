@@ -14,7 +14,7 @@ export default async function CommercialReportPage() {
   const verified = { verifiedAt: { not: null } } as const;
   const [paid, monthPaid, refunded, pending, failed, abandoned, totalLeads, newLeads, qualified, converted, lost, recentPayments] = await Promise.all([
     db.payment.aggregate({ where: { status: "PAID", ...verified }, _sum: { amountKobo: true }, _count: { _all: true } }),
-    db.payment.aggregate({ where: { status: "PAID", verifiedAt: { gte: monthStart } }, _sum: { amountKobo: true }, _count: { _all: true } }),
+    db.payment.aggregate({ where: { status: "PAID", verifiedAt: { not: null, gte: monthStart } }, _sum: { amountKobo: true }, _count: { _all: true } }),
     db.payment.aggregate({ where: { status: "REFUNDED", ...verified }, _sum: { amountKobo: true }, _count: { _all: true } }),
     db.payment.count({ where: { status: "PENDING" } }),
     db.payment.count({ where: { status: "FAILED" } }),
