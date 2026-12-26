@@ -1,77 +1,23 @@
-# Spiral Grove Living University
+# Spiral Grove Learning
 
-Mobile-first learning platform for practical, affordable self-paced courses.
+## Payments — Flutterwave
 
-## Current product
+The learner checkout creates a unique server-side Flutterwave transaction reference for each attempt. The server creates the hosted checkout using the published course price; the browser never supplies an amount or provider secret.
 
-**SG-MINI-001 — AI for Everyday Work: From Rough Input to Finished Output**
+Required server-only environment variables:
 
-- Price: ₦3,000 one-time purchase; 30 days of access from activation
-- Learning time: approximately 60–90 minutes across five lessons
-- GROVE method: Goal, Relevant context, Output, Verify, Edit and execute
-- One final practical assignment, reviewed by a human against a 100-point rubric (pass mark 70)
+- `FLW_SECRET_KEY`: Flutterwave secret key. Store only in the Vercel server environment; never use a `NEXT_PUBLIC_` prefix.
+- `FLW_SECRET_HASH`: the webhook secret hash configured under Flutterwave Dashboard → Settings → Webhooks. Keep it private and set the exact same value in the server environment.
+- `APP_URL`: public application origin used to construct the payment return URL.
 
-## What is implemented
+Configure the Flutterwave webhook URL as:
 
-- Public landing page with course outline, GROVE method, price, FAQ, and support guidance
-- Learner registration, login, logout, and server-side sessions (scrypt password hashes, hashed session tokens)
-- Enrolment-based entitlement enforced on the server for lessons, progress, and assignment operations
-- All five lessons with objectives, examples, guided exercises, prompt builders, knowledge checks, and reflection
-- Server-persisted lesson progress and a learner dashboard
-- Final assignment submission with revisions and learner-visible review results
-- Protected administrator area for learners, enrolments, submissions, rubric review, and audit events
-- Idempotent course seed and a documented administrator bootstrap
-- PostgreSQL schema prepared for future payment records; Paystack is deliberately deferred
+`https://<production-host>/api/payments/webhook`
 
-## Stack
+Subscribe to charge events and enable webhook retries. The endpoint validates the `verif-hash` header, then re-queries Flutterwave's transaction verification API before changing payment state or activating access. The callback also requires the provider transaction ID and performs the same server-side verification.
 
-- Next.js 15 App Router, React 19, TypeScript
-- Prisma 6 with PostgreSQL (Neon in production)
-- Vercel hosting
+A payment is fulfilled only when the provider confirms successful status, the exact locally generated transaction reference, NGN currency, the learner's account email, and an amount at least equal to the stored course price. A conditional database state transition ensures duplicate callbacks/webhooks cannot create duplicate enrolments or audit events. A successful verification and the 30-day enrolment activation are committed in one database transaction. Failed, abandoned, reversed, pending, or mismatched transactions never grant access.
 
-## Local setup
+The payment audit trail records checkout initialization, checkout initialization failures, and verified payment plus enrolment activation. Existing Paystack payment records and webhook verification remain supported for historical attempts.
 
-```bash
-npm install
-cp .env.example .env      # set DATABASE_URL, DIRECT_URL, AUTH_SECRET, APP_URL
-set -a && . ./.env && set +a
-npm run db:migrate
-npm run db:seed
-npm run dev
-```
-
-If your shell exports a `DATABASE_URL` for another project, source `.env` first as shown. Local Prisma scripts already load `.env` over ambient values.
-
-## Administrator
-
-Public registration always creates a learner. Create the first administrator explicitly:
-
-```bash
-ADMIN_EMAIL=owner@example.com ADMIN_PASSWORD='a-long-unique-password' npm run admin:bootstrap
-```
-
-See `docs/operations.md` for migrations, seeding, verification, and deployment notes.
-
-## Checks
-
-```bash
-npm run db:validate
-npm run typecheck
-npm run lint
-npm test
-npm run build
-npm run verify:e2e   # against a running server; see docs/operations.md
-```
-
-## Security summary
-
-- Server-side session validation on every protected page and API
-- Double-submit CSRF tokens plus same-origin checks on state-changing requests
-- PostgreSQL-backed rate limits for registration and sign-in
-- Learner records scoped to the authenticated user; administrator routes require the `ADMIN` role
-- Administrative mutations and entitlement changes write audit events in the same transaction
-- Security headers configured in `next.config.ts`; no secrets are exposed to client bundles
-
-## Status
-
-The first release is implemented on `foundation/mobile-learning-platform`. Payment checkout, webhooks, and payment-driven enrolment activation remain deferred until the owner recovers access to the Paystack account. Production promotion and merge to `main` require owner approval.
+Use Flutterwave test credentials and test payment instruments on Preview first. Switch to live credentials only after preview acceptance and an explicit production rollout decision. Never commit payment secrets.
