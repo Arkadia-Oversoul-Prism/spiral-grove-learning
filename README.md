@@ -21,3 +21,6 @@ A payment is fulfilled only when the provider confirms successful status, the ex
 The payment audit trail records checkout initialization, checkout initialization failures, and verified payment plus enrolment activation. Existing Paystack payment records and webhook verification remain supported for historical attempts.
 
 Use Flutterwave test credentials and test payment instruments on Preview first. Switch to live credentials only after preview acceptance and an explicit production rollout decision. Never commit payment secrets.
+
+
+For Vercel Preview deployments, the payment return URL uses the deployment-specific `VERCEL_URL` so verification remains in the same preview database. Production uses `APP_URL`.
