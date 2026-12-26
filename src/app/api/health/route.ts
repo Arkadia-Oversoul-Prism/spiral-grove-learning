@@ -13,6 +13,8 @@ export async function GET() {
     database = "error";
   }
   const configuration = hasAuthSecret() ? "ok" : "missing";
+  const paymentCredentials = process.env.FLW_SECRET_KEY ? "configured" : "missing_secret_key";
+  const webhook = process.env.FLW_SECRET_HASH ? "configured" : "missing_webhook_secret";
   const healthy = database === "ok" && configuration === "ok";
   return NextResponse.json(
     {
@@ -22,7 +24,8 @@ export async function GET() {
         application: "ok",
         database,
         configuration,
-        payments: process.env.PAYSTACK_SECRET_KEY ? "configured" : "not_configured",
+        payments: paymentCredentials,
+        paymentWebhook: webhook,
       },
       timestamp: new Date().toISOString(),
     },
