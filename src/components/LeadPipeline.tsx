@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { apiFetch } from "@/lib/client-api";
 
-type Lead = { id: string; name: string; email: string | null; phone: string | null; organization: string | null; source: string | null; stage: string; notes: string | null; nextFollowUpAt: string | Date | null; assignedTo?: { displayName: string | null; email: string } | null };
+type Activity = { id: string; type: string; body: string; createdAt: string | Date; actor: { displayName: string | null; email: string } };
+type Lead = { id: string; name: string; email: string | null; phone: string | null; organization: string | null; source: string | null; stage: string; notes: string | null; nextFollowUpAt: string | Date | null; assignedTo?: { displayName: string | null; email: string } | null; activities: Activity[] };
 type Member = { id: string; email: string; displayName: string | null };
 const stages = ["NEW", "CONTACTED", "QUALIFIED", "CONVERTED", "LOST"];
 
@@ -33,6 +34,7 @@ export function LeadPipeline({ initialLeads, members = [], canAssign = false }: 
         {lead.notes?<p className="small">{lead.notes}</p>:null}
         <div className="admin-header"><span className="tiny muted">Follow-up: {lead.nextFollowUpAt?new Date(lead.nextFollowUpAt).toLocaleString():"Not scheduled"}</span><button className="btn btn-secondary btn-small" type="button" disabled={busy} onClick={()=>{const value=window.prompt("Follow-up date/time (YYYY-MM-DDTHH:mm); leave blank to clear:",lead.nextFollowUpAt?new Date(lead.nextFollowUpAt).toISOString().slice(0,16):"");if(value!==null)void update(lead,{nextFollowUpAt:value||null});}}>Set follow-up</button></div>
         {canAssign?<div className="field mt-1"><label htmlFor={"assign-"+lead.id}>Owner</label><select id={"assign-"+lead.id} className="input" value={members.find(m=>m.email===lead.assignedTo?.email)?.id||""} disabled={busy} onChange={e=>void update(lead,{assignedToId:e.target.value||null})}><option value="">Unassigned</option>{members.map(m=><option key={m.id} value={m.id}>{m.displayName||m.email}</option>)}</select></div>:null}
+        <details className="mt-2"><summary className="small">Activity history ({lead.activities.length})</summary><ol className="stack mt-1">{lead.activities.map(item=><li key={item.id} className="tiny"><strong>{item.type.replace("_"," ")}</strong> · {item.body}<div className="muted">{item.actor.displayName||item.actor.email} · {new Date(item.createdAt).toLocaleString()}</div></li>)}</ol></details>
       </article>)}</div>}
     </section>
   </div>;
