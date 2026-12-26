@@ -42,7 +42,7 @@ export default async function RegisterPage({
             <h1>Begin the first programme.</h1>
             <p className="muted">
               Registration is free and does not charge you. After creating your account, open your learner
-              dashboard to complete the ₦3,000 Paystack checkout. Your 30-day course access activates
+              dashboard to complete the ₦3,000 Flutterwave checkout. Your 30-day course access activates
               automatically after the payment is verified.
             </p>
             <AuthForm mode="register" next={next} />
