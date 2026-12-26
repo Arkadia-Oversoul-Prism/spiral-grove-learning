@@ -31,9 +31,18 @@ describe("Paystack transaction matching", () => {
     ["wrong customer", { ...successful, customer: { email: "attacker@example.com" } }],
     ["not successful", { ...successful, status: "pending" }],
     ["inconsistent fee total", { ...successful, fees: 14720 }],
+    ["missing fee disclosure with inflated amount", { ...successful, fees: null }],
     ["total below requested", { ...successful, amount: 299999 }],
   ])("rejects %s", (_label, transaction) => {
     expect(matchesPaystackPayment(transaction, expected)).toBe(false);
+  });
+
+  it("accepts the exact amount when no fee is charged", () => {
+    expect(matchesPaystackPayment({
+      ...successful,
+      amount: 300000,
+      fees: null,
+    }, expected)).toBe(true);
   });
 
   it("maps only terminal Paystack statuses", () => {
