@@ -91,7 +91,7 @@ export async function POST(request: NextRequest) {
         if (data.assignedToId !== existing.assignedToId) activities.push({ type: "CONTACT", body: "Lead ownership changed." });
       }
       const lead = await db.$transaction(async tx => {
-        const updated = await tx.lead.update({ where: { id }, data, include: { assignedTo: { select: { displayName: true, email: true } } } });
+        await tx.lead.update({ where: { id }, data });
         if (activities.length) await tx.leadActivity.createMany({ data: activities.map(item => ({ leadId: id, actorId: actor.id, type: item.type, body: item.body })) });
         return tx.lead.findUniqueOrThrow({ where: { id }, include: { assignedTo: { select: { displayName: true, email: true } }, activities: { orderBy: { createdAt: "desc" }, take: 20, include: { actor: { select: { displayName: true, email: true } } } } } });
       });
