@@ -4,7 +4,7 @@ import { getLearnerDashboard } from "@/lib/admin";
 import { requireUserPage } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import { submissionStatusLabels } from "@/lib/assignment";
-import { PaystackCheckout } from "@/components/PaystackCheckout";
+import { FlutterwaveCheckout } from "@/components/FlutterwaveCheckout";
 
 export const metadata = { title: "The Grove" };
 
@@ -75,7 +75,7 @@ export default async function DashboardPage() {
           <p className="small muted mb-0">
             Your account is ready. Choose the course below to activate 30 days of access after your payment is verified.
           </p>
-          <PaystackCheckout courseSlug="ai-for-everyday-work" />
+          <FlutterwaveCheckout courseSlug="ai-for-everyday-work" />
         </div>
       ) : null}
 
