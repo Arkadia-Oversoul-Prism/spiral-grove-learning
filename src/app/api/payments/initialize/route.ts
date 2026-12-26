@@ -71,12 +71,16 @@ export async function POST(request: NextRequest) {
     paymentId = payment.id;
 
     try {
+      const previewOrigin =
+        process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL
+          ? `https://${process.env.VERCEL_URL}`
+          : appUrl();
       const initialized = await initializeFlutterwaveTransaction({
         email: user.email,
         name: user.displayName ?? user.email,
         amountKobo: course.priceKobo,
         reference,
-        callbackUrl: `${appUrl()}/payment/complete?provider=flutterwave`,
+        callbackUrl: `${previewOrigin}/payment/complete?provider=flutterwave`,
         userId: user.id,
         courseId: course.id,
       });
