@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
     const leads = await db.lead.findMany({
       where: { ...(stage ? { stage: stage as LeadStage } : {}), ...(actor.role === "OPERATIONS" ? { OR: [{ assignedToId: actor.id }, { assignedToId: null }] } : {}) },
       orderBy: [{ nextFollowUpAt: "asc" }, { updatedAt: "desc" }], take: 250,
-      include: { assignedTo: { select: { displayName: true, email: true } }, activities: { orderBy: { createdAt: "desc" }, take: 20, include: { actor: { select: { displayName: true, email: true } } } } },
+      include: { assignedTo: { select: { displayName: true, email: true } }, activities: { orderBy: { createdAt: "desc" }, take: 20, include: { actor: { select: { displayName: true, email: true } } } }, consents: { orderBy: { grantedAt: "desc" } } },
     });
     return NextResponse.json({ leads });
   } catch (error) { return apiErrorResponse(error); }
@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
       const lead = await db.lead.create({
         data: { name, email, phone, organization, source, notes, nextFollowUpAt, assignedToId: actor.role === "OPERATIONS" ? actor.id : null, createdById: actor.id,
           activities: { create: [{ actorId: actor.id, type: "NOTE", body: "Lead created." }, ...(notes ? [{ actorId: actor.id, type: "NOTE" as LeadActivityType, body: notes }] : []), ...(nextFollowUpAt ? [{ actorId: actor.id, type: "FOLLOW_UP" as LeadActivityType, body: "Follow-up scheduled for " + nextFollowUpAt.toISOString() }] : [])] } },
-        include: { assignedTo: { select: { displayName: true, email: true } }, activities: { orderBy: { createdAt: "desc" }, include: { actor: { select: { displayName: true, email: true } } } } },
+        include: { assignedTo: { select: { displayName: true, email: true } }, activities: { orderBy: { createdAt: "desc" }, include: { actor: { select: { displayName: true, email: true } } } }, consents: { orderBy: { grantedAt: "desc" } } },
       });
       await recordAudit({ actorType: actor.role, actorId: actor.id, userId: actor.id, eventType: "LEAD_CREATED", entityType: "Lead", entityId: lead.id, metadata: { stage: lead.stage, source: lead.source }, ipHash });
       return NextResponse.json({ lead }, { status: 201 });
@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
       const lead = await db.$transaction(async tx => {
         if (type === "CONTACT") await tx.lead.update({ where: { id }, data: { lastContactedAt: new Date() } });
         await tx.leadActivity.create({ data: { leadId: id, actorId: actor.id, type, body: note } });
-        return tx.lead.findUniqueOrThrow({ where: { id }, include: { assignedTo: { select: { displayName: true, email: true } }, activities: { orderBy: { createdAt: "desc" }, take: 20, include: { actor: { select: { displayName: true, email: true } } } } } });
+        return tx.lead.findUniqueOrThrow({ where: { id }, include: { assignedTo: { select: { displayName: true, email: true } }, activities: { orderBy: { createdAt: "desc" }, take: 20, include: { actor: { select: { displayName: true, email: true } } } }, consents: { orderBy: { grantedAt: "desc" } } } });
       });
       await recordAudit({ actorType: actor.role, actorId: actor.id, userId: actor.id, eventType: "LEAD_ACTIVITY_RECORDED", entityType: "Lead", entityId: id, metadata: { type }, ipHash });
       return NextResponse.json({ lead });
@@ -98,7 +98,7 @@ export async function POST(request: NextRequest) {
       const lead = await db.$transaction(async tx => {
         await tx.lead.update({ where: { id }, data });
         if (activities.length) await tx.leadActivity.createMany({ data: activities.map(item => ({ leadId: id, actorId: actor.id, type: item.type, body: item.body })) });
-        return tx.lead.findUniqueOrThrow({ where: { id }, include: { assignedTo: { select: { displayName: true, email: true } }, activities: { orderBy: { createdAt: "desc" }, take: 20, include: { actor: { select: { displayName: true, email: true } } } } } });
+        return tx.lead.findUniqueOrThrow({ where: { id }, include: { assignedTo: { select: { displayName: true, email: true } }, activities: { orderBy: { createdAt: "desc" }, take: 20, include: { actor: { select: { displayName: true, email: true } } } }, consents: { orderBy: { grantedAt: "desc" } } } });
       });
       await recordAudit({ actorType: actor.role, actorId: actor.id, userId: actor.id, eventType: "LEAD_UPDATED", entityType: "Lead", entityId: lead.id, metadata: { changedFields: Object.keys(data), stage: lead.stage }, ipHash });
       return NextResponse.json({ lead });
