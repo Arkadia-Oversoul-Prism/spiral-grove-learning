@@ -59,6 +59,16 @@ enum LeadActivityType {
   FOLLOW_UP
 }
 
+enum LeadConsentPurpose {
+  ENQUIRY_RESPONSE
+  MARKETING
+}
+
+enum LeadConsentChannel {
+  EMAIL
+  WHATSAPP
+}
+
 model User {
   id            String       @id @default(cuid())
   email         String       @unique
@@ -239,13 +249,14 @@ model Lead {
   nextFollowUpAt   DateTime?
   lastContactedAt  DateTime?
   assignedToId     String?
-  createdById      String
+  createdById      String?
   convertedUserId  String?
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
   assignedTo       User?     @relation("LeadOwner", fields: [assignedToId], references: [id], onDelete: SetNull)
-  createdBy        User      @relation("LeadCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdBy        User?     @relation("LeadCreator", fields: [createdById], references: [id], onDelete: Restrict)
   activities       LeadActivity[]
+  consents         LeadConsent[]
   @@index([stage, nextFollowUpAt])
   @@index([assignedToId, stage])
   @@index([createdAt])
@@ -286,4 +297,20 @@ model RateLimitBucket {
   count       Int      @default(0)
   expiresAt   DateTime
   @@index([expiresAt])
+}
+
+
+model LeadConsent {
+  id            String             @id @default(cuid())
+  leadId        String
+  purpose       LeadConsentPurpose
+  channel       LeadConsentChannel
+  noticeVersion String
+  source        String
+  grantedAt     DateTime           @default(now())
+  revokedAt     DateTime?
+  ipHash        String?
+  lead          Lead               @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  @@index([leadId, purpose, channel, grantedAt])
+  @@index([purpose, revokedAt])
 }
