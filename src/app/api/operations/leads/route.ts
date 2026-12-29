@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
     const actor = await requireApiOperations(request), url = new URL(request.url), stage = url.searchParams.get("stage");
     if (stage && !stages.includes(stage as LeadStage)) throw new ApiError(400, "invalid_stage", "Choose a valid pipeline stage.");
     const leads = await db.lead.findMany({
-      where: { ...(stage ? { stage: stage as LeadStage } : {}), ...(actor.role === "OPERATIONS" ? { assignedToId: actor.id } : {}) },
+      where: { ...(stage ? { stage: stage as LeadStage } : {}), ...(actor.role === "OPERATIONS" ? { OR: [{ assignedToId: actor.id }, { assignedToId: null }] } : {}) },
       orderBy: [{ nextFollowUpAt: "asc" }, { updatedAt: "desc" }], take: 250,
       include: { assignedTo: { select: { displayName: true, email: true } }, activities: { orderBy: { createdAt: "desc" }, take: 20, include: { actor: { select: { displayName: true, email: true } } } } },
     });
@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
       const id = requireText(body.id, "Lead", { min: 1, max: 60 });
       const existing = await db.lead.findUnique({ where: { id } });
       if (!existing) throw new ApiError(404, "lead_not_found", "That lead does not exist.");
-      if (actor.role === "OPERATIONS" && existing.assignedToId !== actor.id) throw new ApiError(403, "not_assigned", "You can only update leads assigned to you.");
+      if (actor.role === "OPERATIONS" && existing.assignedToId !== actor.id) throw new ApiError(403, "not_assigned", "Claim this unassigned lead before recording an interaction.");
       const note = requireText(body.body, "Interaction note", { min: 2, max: 2000 });
       const type: LeadActivityType = body.type === "NOTE" ? "NOTE" : "CONTACT";
       const lead = await db.$transaction(async tx => {
@@ -60,8 +60,13 @@ export async function POST(request: NextRequest) {
     if (action === "update") {
       const id = requireText(body.id, "Lead", { min: 1, max: 60 }), existing = await db.lead.findUnique({ where: { id } });
       if (!existing) throw new ApiError(404, "lead_not_found", "That lead does not exist.");
-      if (actor.role === "OPERATIONS" && existing.assignedToId !== actor.id) throw new ApiError(403, "not_assigned", "You can only update leads assigned to you.");
+      const canClaim = actor.role === "OPERATIONS" && existing.assignedToId === null && body.claim === true;
+      if (actor.role === "OPERATIONS" && existing.assignedToId !== actor.id && !canClaim) throw new ApiError(403, "not_assigned", "Claim this unassigned lead before updating it.");
       const data: Prisma.LeadUncheckedUpdateInput = {}, activities: { type: LeadActivityType; body: string }[] = [];
+      if (canClaim) {
+        data.assignedToId = actor.id;
+        activities.push({ type: "CONTACT", body: "Lead claimed from the unassigned enquiry queue." });
+      }
       if (body.stage !== undefined) {
         if (!stages.includes(body.stage as LeadStage)) throw new ApiError(400, "invalid_stage", "Choose a valid pipeline stage.");
         data.stage = body.stage as LeadStage;
