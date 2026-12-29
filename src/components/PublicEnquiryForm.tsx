@@ -14,7 +14,8 @@ export function PublicEnquiryForm() {
     event.preventDefault();
     setBusy(true);
     setError("");
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     const payload = {
       name: String(form.get("name") ?? ""),
       email: String(form.get("email") ?? ""),
@@ -35,7 +36,7 @@ export function PublicEnquiryForm() {
       const result = await response.json() as { error?: { message?: string } };
       if (!response.ok) throw new Error(result.error?.message ?? "We could not submit your enquiry. Please try again.");
       setSent(true);
-      event.currentTarget.reset();
+      formElement.reset();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "We could not submit your enquiry. Please try again.");
     } finally {
