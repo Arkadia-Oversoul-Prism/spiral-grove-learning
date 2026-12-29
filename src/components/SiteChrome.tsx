@@ -38,6 +38,9 @@ export function SiteHeader({ user }: { user: AuthUser | null }) {
           <Link href="/#workbench" className="hide-mobile">
             Workbench
           </Link>
+          <Link href="/enquire" className="hide-mobile">
+            Enquire
+          </Link>
           {user ? (
             <>
               <Link href="/dashboard">The Grove</Link>
@@ -94,6 +97,7 @@ export function SiteFooter() {
             <Link href="/login">Sign in</Link>
             <Link href="/dashboard">The Grove</Link>
             <Link href="/sample-lesson">Free sample lesson</Link>
+            <Link href="/enquire">Make an enquiry</Link>
             <Link href="/#support">Support</Link>
             <Link href="/privacy">Privacy</Link>
             <Link href="/terms">Programme terms</Link>

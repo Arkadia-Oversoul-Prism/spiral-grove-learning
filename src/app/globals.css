@@ -663,3 +663,10 @@ strong { font-weight: 650; }
   .faculty-meta span { display: block; }
   .faculty-meta span:first-of-type { display: none; }
 }
+
+
+/* Public enquiry form controls */
+.choice { display: flex; align-items: flex-start; gap: 10px; color: var(--ink); font-size: 0.9rem; line-height: 1.55; }
+.choice input { flex: 0 0 auto; width: 17px; height: 17px; margin: 3px 0 0; accent-color: var(--forest-800); }
+fieldset.field { min-width: 0; border: 0; padding: 0; margin: 0; }
+fieldset.field legend { margin-bottom: 8px; font-size: 0.86rem; font-weight: 650; }
