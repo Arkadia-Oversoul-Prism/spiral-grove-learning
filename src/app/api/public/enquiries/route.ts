@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
     }
 
     const enquiry = parsePublicEnquiry(body);
-    const lead = await db.$transaction(async (tx) => {
+    await db.$transaction(async (tx) => {
       const created = await tx.lead.create({
         data: {
           name: enquiry.name,
