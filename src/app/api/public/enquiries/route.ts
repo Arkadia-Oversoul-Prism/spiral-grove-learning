@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { db } from "@/lib/db";
-import { ApiError, apiErrorResponse, assertSameOrigin, clientIp, readJson } from "@/lib/http";
+import { apiErrorResponse, assertSameOrigin, clientIp, readJson } from "@/lib/http";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { hashIp } from "@/lib/tokens";
 import { parsePublicEnquiry, PUBLIC_ENQUIRY_NOTICE_VERSION } from "@/lib/public-enquiry";
@@ -82,9 +82,8 @@ export async function POST(request: NextRequest) {
       return created;
     });
 
-    return NextResponse.json({ ok: true, reference: lead.id }, { status: 201 });
+    return NextResponse.json({ ok: true }, { status: 201 });
   } catch (error) {
-    if (error instanceof ApiError) return apiErrorResponse(error);
     return apiErrorResponse(error);
   }
 }
