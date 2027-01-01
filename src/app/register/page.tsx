@@ -49,7 +49,8 @@ export default async function RegisterPage({
             <hr className="divider" />
             <p className="tiny muted mb-0">
               We store your name, email address, and a salted password hash. We never store your
-              password in plain text and never ask for payment details on this page.
+              password in plain text and never ask for payment details on this page. Marketing emails
+              are optional and are sent only when you actively select the consent checkbox above.
             </p>
             <p className="tiny mt-2 mb-0">
               <Link href="/">← Back to the university</Link>

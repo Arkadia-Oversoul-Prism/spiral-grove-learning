@@ -88,6 +88,7 @@ model User {
   ownedLeads    Lead[]       @relation("LeadOwner")
   createdLeads  Lead[]       @relation("LeadCreator")
   leadActivities LeadActivity[]
+  emailMarketingConsents EmailMarketingConsent[]
   @@index([createdAt])
 }
 
@@ -313,4 +314,18 @@ model LeadConsent {
   lead          Lead               @relation(fields: [leadId], references: [id], onDelete: Cascade)
   @@index([leadId, purpose, channel, grantedAt])
   @@index([purpose, revokedAt])
+}
+
+
+model EmailMarketingConsent {
+  id            String   @id @default(cuid())
+  userId        String
+  noticeVersion String
+  source        String
+  grantedAt     DateTime @default(now())
+  revokedAt     DateTime?
+  ipHash        String?
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, revokedAt, grantedAt])
+  @@index([revokedAt, grantedAt])
 }
