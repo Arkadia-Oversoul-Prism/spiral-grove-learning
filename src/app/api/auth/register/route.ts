@@ -25,6 +25,10 @@ export async function POST(request: NextRequest) {
     const email = normalizeEmail(body.email);
     const password = validatePassword(body.password);
     const displayName = validateDisplayName(body.displayName);
+    if (body.marketingEmailOptIn !== undefined && typeof body.marketingEmailOptIn !== "boolean") {
+      throw new ApiError(400, "invalid_marketing_consent", "Marketing email preference must be a boolean.");
+    }
+    const marketingEmailOptIn = body.marketingEmailOptIn === true;
 
     await enforceRateLimit(`register:email:${email}`, 5, 60 * 60, "Too many registration attempts for this email.");
 
@@ -34,14 +38,29 @@ export async function POST(request: NextRequest) {
     }
 
     const passwordHash = await hashPassword(password);
-    const user = await db.user.create({
-      data: {
-        email,
-        displayName,
-        passwordHash,
-        role: "LEARNER",
-      },
-      select: { id: true, email: true, displayName: true, role: true },
+    const user = await db.$transaction(async (tx) => {
+      const created = await tx.user.create({
+        data: {
+          email,
+          displayName,
+          passwordHash,
+          role: "LEARNER",
+        },
+        select: { id: true, email: true, displayName: true, role: true },
+      });
+
+      if (marketingEmailOptIn) {
+        await tx.emailMarketingConsent.create({
+          data: {
+            userId: created.id,
+            noticeVersion: "2027-01-01",
+            source: "PUBLIC_SIGNUP",
+            ipHash,
+          },
+        });
+      }
+
+      return created;
     });
 
     const previousToken = request.cookies.get(SESSION_COOKIE)?.value;
@@ -65,6 +84,19 @@ export async function POST(request: NextRequest) {
       metadata: { role: user.role },
       ipHash,
     });
+
+    if (marketingEmailOptIn) {
+      await recordAudit({
+        actorType: "LEARNER",
+        actorId: user.id,
+        userId: user.id,
+        eventType: "user.marketing_email_opted_in",
+        entityType: "User",
+        entityId: user.id,
+        metadata: { noticeVersion: "2027-01-01", source: "PUBLIC_SIGNUP" },
+        ipHash,
+      });
+    }
 
     return response;
   } catch (error) {
